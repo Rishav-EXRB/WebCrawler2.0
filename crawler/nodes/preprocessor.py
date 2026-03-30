@@ -8,8 +8,10 @@ Writes results to the `extracted_entities` MongoDB collection.
 from __future__ import annotations
 
 import asyncio
+import ast
 import json
 import os
+import re
 import time
 from datetime import datetime, timezone
 from typing import Any, Optional
@@ -88,11 +90,164 @@ Return a JSON array of objects. Each object MUST have exactly these keys:
 
 User query: {query}
 
-Document Content (truncated to 4000 chars):
+Document Content (chunk {chunk_index}/{chunk_total}, max ~5000 chars):
 {content}
 
 Return ONLY the JSON array, no markdown brackets ```json, no explanation. If no relevant entities are found, return an empty array [].
 """
+
+_MAX_CHARS_PER_CHUNK = 5000
+_CHUNK_OVERLAP = 500
+_MAX_CHUNKS_PER_DOC = 8
+
+
+def _chunk_text(text: str) -> list[str]:
+    content = (text or "").strip()
+    if not content:
+        return []
+    if len(content) <= _MAX_CHARS_PER_CHUNK:
+        return [content]
+
+    chunks: list[str] = []
+    start = 0
+    n = len(content)
+
+    while start < n and len(chunks) < _MAX_CHUNKS_PER_DOC:
+        end = min(n, start + _MAX_CHARS_PER_CHUNK)
+
+        if end < n:
+            boundary = content.rfind(" ", start + int(_MAX_CHARS_PER_CHUNK * 0.7), end)
+            if boundary > start:
+                end = boundary
+
+        chunk = content[start:end].strip()
+        if chunk:
+            chunks.append(chunk)
+
+        if end >= n:
+            break
+
+        next_start = max(0, end - _CHUNK_OVERLAP)
+        if next_start <= start:
+            next_start = end
+        start = next_start
+
+    return chunks
+
+
+def _strip_code_fences(raw: str) -> str:
+    cleaned = (raw or "").strip()
+    if cleaned.startswith("```"):
+        lines = cleaned.splitlines()
+        if lines:
+            lines = lines[1:]
+        if lines and lines[-1].strip().startswith("```"):
+            lines = lines[:-1]
+        cleaned = "\n".join(lines).strip()
+    return cleaned
+
+
+def _coerce_entities_payload(parsed: Any) -> list[dict[str, Any]] | None:
+    if isinstance(parsed, list):
+        return [item for item in parsed if isinstance(item, dict)]
+
+    if isinstance(parsed, dict):
+        if "name" in parsed:
+            return [parsed]
+
+        for key in ("entities", "results", "items", "data"):
+            candidate = parsed.get(key)
+            if isinstance(candidate, list):
+                return [item for item in candidate if isinstance(item, dict)]
+
+    return None
+
+
+def _try_json_loads(payload: str) -> Any:
+    candidates = [payload]
+    candidates.append(re.sub(r",(\s*[}\]])", r"\1", payload))
+
+    for cand in candidates:
+        try:
+            return json.loads(cand)
+        except json.JSONDecodeError:
+            pass
+
+    # Fallback for "python-like" dict/list output.
+    py_like = payload
+    py_like = re.sub(r"\btrue\b", "True", py_like)
+    py_like = re.sub(r"\bfalse\b", "False", py_like)
+    py_like = re.sub(r"\bnull\b", "None", py_like)
+    try:
+        return ast.literal_eval(py_like)
+    except Exception:
+        return None
+
+
+def _extract_balanced_objects(text: str) -> list[str]:
+    objects: list[str] = []
+    depth = 0
+    start = -1
+    in_string = False
+    escaped = False
+
+    for idx, ch in enumerate(text):
+        if in_string:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_string = False
+            continue
+
+        if ch == '"':
+            in_string = True
+            continue
+
+        if ch == "{":
+            if depth == 0:
+                start = idx
+            depth += 1
+            continue
+
+        if ch == "}" and depth > 0:
+            depth -= 1
+            if depth == 0 and start >= 0:
+                objects.append(text[start : idx + 1])
+                start = -1
+
+    return objects
+
+
+def _parse_entities_response(raw_text: str) -> list[dict[str, Any]]:
+    cleaned = _strip_code_fences(raw_text)
+    if not cleaned:
+        return []
+
+    candidates: list[str] = [cleaned]
+    left_bracket = cleaned.find("[")
+    right_bracket = cleaned.rfind("]")
+    if left_bracket >= 0 and right_bracket > left_bracket:
+        candidates.insert(0, cleaned[left_bracket : right_bracket + 1])
+
+    left_brace = cleaned.find("{")
+    right_brace = cleaned.rfind("}")
+    if left_brace >= 0 and right_brace > left_brace:
+        candidates.append(cleaned[left_brace : right_brace + 1])
+
+    for candidate in candidates:
+        parsed = _try_json_loads(candidate)
+        entities = _coerce_entities_payload(parsed)
+        if entities is not None:
+            return entities
+
+    recovered: list[dict[str, Any]] = []
+    for obj_str in _extract_balanced_objects(cleaned):
+        parsed = _try_json_loads(obj_str)
+        if isinstance(parsed, dict):
+            recovered.append(parsed)
+    return recovered
 
 
 async def preprocess(
@@ -106,91 +261,103 @@ async def preprocess(
 
     for src in state.verified_sources:
         clean_content = _clean_text(src.content)
+        chunks = _chunk_text(clean_content)
+        if not chunks:
+            continue
 
-        prompt = _EXTRACT_PROMPT.format(
-            query=state.user_query,
-            content=clean_content[:4000],
-        )
-
-        t0 = time.time()
-        try:
-            output = replicate.run(
-                configuration.model,
-                input={
-                    "prompt": prompt,
-                    "max_tokens": 1024,
-                    "temperature": 0.1,
-                },
-            )
-            raw_text = "".join(str(chunk) for chunk in output)
-            latency = time.time() - t0
-
-            input_tokens = len(prompt) // 4
-            output_tokens = len(raw_text) // 4
-            tracker.record(
-                node="preprocessor",
-                model=configuration.model,
-                input_tokens=input_tokens,
-                output_tokens=output_tokens,
-                latency_s=latency,
+        for idx, chunk in enumerate(chunks, start=1):
+            prompt = _EXTRACT_PROMPT.format(
+                query=state.user_query,
+                chunk_index=idx,
+                chunk_total=len(chunks),
+                content=chunk,
             )
 
-            # Parse expected JSON array
-            cleaned_resp = raw_text.strip()
-            if cleaned_resp.startswith("```"):
-                cleaned_resp = cleaned_resp.split("\n", 1)[1]
-                cleaned_resp = cleaned_resp.rsplit("```", 1)[0]
+            t0 = time.time()
+            try:
+                output = replicate.run(
+                    configuration.model,
+                    input={
+                        "prompt": prompt,
+                        "max_tokens": 1200,
+                        "temperature": 0.1,
+                        "system_prompt": "Return strict JSON only: a JSON array of entity objects.",
+                    },
+                )
+                raw_text = "".join(str(piece) for piece in output)
+                latency = time.time() - t0
 
-            entities_data = json.loads(cleaned_resp)
-            if not isinstance(entities_data, list):
-                if isinstance(entities_data, dict) and "name" in entities_data:
-                    entities_data = [entities_data]
-                else:
-                    entities_data = []
+                input_tokens = len(prompt) // 4
+                output_tokens = len(raw_text) // 4
+                tracker.record(
+                    node="preprocessor",
+                    model=configuration.model,
+                    input_tokens=input_tokens,
+                    output_tokens=output_tokens,
+                    latency_s=latency,
+                )
 
-            for data in entities_data:
-                name = data.get("name", "Unknown Entity")
-                norm_name = name.lower().strip()
-                if not norm_name:
+                entities_data = _parse_entities_response(raw_text)
+                if not entities_data:
                     continue
 
-                desc = data.get("description", "")
-                metrics = data.get("metrics", {})
-                priority = float(data.get("priority_score", 0.5))
+                for data in entities_data:
+                    if not isinstance(data, dict):
+                        continue
 
-                if norm_name in entity_aggregator:
-                    existing = entity_aggregator[norm_name]
-                    # Keep the higher priority
-                    if priority > existing.priority_score:
-                        existing.priority_score = priority
+                    name = str(data.get("name", "Unknown Entity")).strip()
+                    norm_name = name.lower()
+                    if not norm_name:
+                        continue
 
-                    # Keep the longest description
-                    if len(desc) > len(existing.description):
-                        existing.description = desc
+                    desc = str(data.get("description", "")).strip()
+                    raw_metrics = data.get("metrics", {})
+                    if isinstance(raw_metrics, dict):
+                        metrics = {
+                            str(k).strip(): str(v).strip()
+                            for k, v in raw_metrics.items()
+                            if str(k).strip() and str(v).strip()
+                        }
+                    else:
+                        metrics = {}
 
-                    # Merge strings for source URL just to keep track
-                    if src.url not in existing.source_url:
-                        existing.source_url += f", {src.url}"
+                    try:
+                        priority = float(data.get("priority_score", 0.5))
+                    except Exception:
+                        priority = 0.5
+                    priority = max(0.0, min(1.0, priority))
 
-                    # Merge metrics
-                    for k, v in metrics.items():
-                        if k in existing.metrics:
-                            # If overlapping, just keep the longest/most descriptive, or concat
-                            if str(v) not in str(existing.metrics[k]):
-                                existing.metrics[k] = f"{existing.metrics[k]} | {v}"
-                        else:
-                            existing.metrics[k] = v
-                else:
-                    entity_aggregator[norm_name] = ExtractedEntity(
-                        name=name,
-                        description=desc,
-                        metrics=metrics,
-                        source_url=src.url,
-                        priority_score=priority,
-                        original_content=clean_content,
-                    )
-        except Exception as exc:
-            print(f"[Preprocessor] Failed extraction for {src.url}: {exc}")
+                    if norm_name in entity_aggregator:
+                        existing = entity_aggregator[norm_name]
+                        if priority > existing.priority_score:
+                            existing.priority_score = priority
+
+                        if len(desc) > len(existing.description):
+                            existing.description = desc
+
+                        if src.url not in existing.source_url:
+                            existing.source_url += f", {src.url}"
+
+                        for k, v in metrics.items():
+                            if k in existing.metrics:
+                                if str(v) not in str(existing.metrics[k]):
+                                    existing.metrics[k] = f"{existing.metrics[k]} | {v}"
+                            else:
+                                existing.metrics[k] = v
+                    else:
+                        entity_aggregator[norm_name] = ExtractedEntity(
+                            name=name,
+                            description=desc,
+                            metrics=metrics,
+                            source_url=src.url,
+                            priority_score=priority,
+                            original_content=clean_content,
+                        )
+            except Exception as exc:
+                print(
+                    f"[Preprocessor] Failed extraction for {src.url} "
+                    f"(chunk {idx}/{len(chunks)}): {exc}"
+                )
 
     # Transfer aggregated entities to the final list
     extracted = list(entity_aggregator.values())

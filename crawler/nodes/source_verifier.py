@@ -1,10 +1,7 @@
-"""Source Verifier node — scores credibility AND quality of crawled docs.
+"""Source Verifier node — scores credibility and ranking quality of crawled docs.
 
-Key improvement over the old version:
-- Detects LIST PAGES (pages listing 10+ entities) and scores them lower for ranking quality
-- Rewards DETAIL PAGES (pages focused on one specific entity) with higher relevance
-- Applies domain-specific trusted domain list
-- Gives clear per-doc logging so you can see what passed/failed and why
+The URL verifier stage already handles topical relevance and duplicate filtering.
+This node focuses on source trust and comparative-data quality.
 """
 
 from __future__ import annotations
@@ -77,7 +74,7 @@ def _detect_list_page(content: str, url: str) -> tuple[bool, int]:
 
 
 _VERIFY_PROMPT = """\
-You are evaluating a web page for a research pipeline.
+You are evaluating a web page for a ranking research pipeline.
 
 User's research question: {query}
 URL: {url}
@@ -91,14 +88,14 @@ Score this page on:
    - Official sites, established media, academic sources = 0.8-1.0
    - General education/career sites = 0.6-0.8
    - Unknown blogs, low-quality sites = 0.2-0.5
-2. relevance_score (0.0-1.0): Does this page contain useful COMPARATIVE DATA for ranking?
+2. quality_score (0.0-1.0): Does this page contain useful COMPARATIVE DATA for ranking?
    - Has specific numbers, statistics, pass rates, scores, dates = 0.8-1.0
    - Has qualitative comparisons or difficulty assessments = 0.6-0.8
    - Just lists names without data = 0.2-0.5
    - Off-topic = 0.0-0.2
 
 Return ONLY a JSON object, no markdown:
-{{"credibility_score": 0.0, "relevance_score": 0.0}}
+{{"credibility_score": 0.0, "quality_score": 0.0}}
 """
 
 
@@ -143,19 +140,16 @@ async def verify_sources(
             if idx != -1: cleaned = cleaned[idx:]
             scores = json.loads(cleaned)
             cred = float(scores.get("credibility_score", 0.55))
-            rel  = float(scores.get("relevance_score", 0.55))
+            rel  = float(scores.get("quality_score", scores.get("relevance_score", 0.55)))
 
         except Exception as exc:
             print(f"[SourceVerifier] LLM scoring failed for {doc.url}: {exc}")
             cred = 0.7 if is_trusted else 0.55
             rel  = 0.4 if is_list_page else 0.6
 
-        # Trusted domain — recorded as metadata for insights but does NOT
-        # boost the credibility score for filtering purposes.  All sources
-        # are evaluated equally; relevance is the primary gate.
+        # Trusted domain is recorded for explainability; it does not force-pass filters.
 
-        # List pages: keep if credible (they help discover entity names)
-        # but cap relevance so detail pages score higher
+        # List pages can still be useful for discovery, but detail pages should rank higher.
         if is_list_page:
             rel = min(rel, 0.65)
 
@@ -176,7 +170,7 @@ async def verify_sources(
         status = "✓" if passed else "✗"
         log_line = (
             f"[SourceVerifier] {status} {doc.url[:60]} | "
-            f"{page_type} | cred={cred:.2f} rel={rel:.2f} trusted={is_trusted}"
+            f"{page_type} | cred={cred:.2f} quality={rel:.2f} trusted={is_trusted}"
         )
         if reason_str:
             log_line += f" | REJECTED: {reason_str}"

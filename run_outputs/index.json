@@ -1,0 +1,22 @@
+[
+  {
+    "run_id": "923a3756",
+    "query": "Top Incubators in Bangalore",
+    "status": "completed",
+    "started_at": "2026-03-30T07:29:45.159649+00:00",
+    "completed_at": "2026-03-30T07:37:08.119063+00:00",
+    "session_id": "69ca2773b70c6a701648c04e",
+    "entity_count": 50,
+    "top_entity": "Startup Karnataka"
+  },
+  {
+    "run_id": "d2a597b1",
+    "query": "Top Incubators in Bangalore",
+    "status": "completed",
+    "started_at": "2026-03-30T06:59:22.650930+00:00",
+    "completed_at": "2026-03-30T07:09:58.720610+00:00",
+    "session_id": "69ca2104b70c6a701648c022",
+    "entity_count": 10,
+    "top_entity": "NSRCEL"
+  }
+]

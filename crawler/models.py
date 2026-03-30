@@ -24,6 +24,20 @@ class CrawledDoc(BaseModel):
     content: str
     word_count: int = 0
     crawl_method: str = Field(default="crawl4ai")
+    page_title: str = ""
+    meta_description: str = ""
+    meta_keywords: list[str] = Field(default_factory=list)
+    site_name: str = ""
+    canonical_url: str = ""
+    language: str = ""
+    relevance_score: float = 0.0
+    relevance_reasoning: str = ""
+    relevance_keywords: list[str] = Field(default_factory=list)
+    query_fit: bool = False
+    region_match: bool = True
+    category: str = "other"
+    is_duplicate: bool = False
+    cluster_id: int = -1
 
 
 class VerifiedSource(BaseModel):
@@ -41,26 +55,6 @@ class ExtractedEntity(BaseModel):
     source_url: str
     priority_score: float = Field(default=0.0)
     original_content: str = ""
-
-
-# ── Knowledge-graph models ───────────────────────────────────
-
-class Triple(BaseModel):
-    subject: str
-    predicate: str
-    object: str
-    evidence_snippet: str = ""
-    source_url: str = ""
-    confidence: float = Field(default=0.8, ge=0.0, le=1.0)
-
-
-class GraphEntity(BaseModel):
-    name: str
-    entity_type: str = "Entity"
-    description: str = ""
-    triples: list[Triple] = Field(default_factory=list)
-    source_url: str = ""
-    priority_score: float = Field(default=0.0, ge=0.0, le=1.0)
 
 
 class CitationMetadata(BaseModel):

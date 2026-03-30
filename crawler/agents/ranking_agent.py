@@ -105,7 +105,7 @@ def _normalise_column(values: list[float | None], *, higher_is_better: bool) -> 
 
 class RankingAgent:
 
-    def __init__(self, *, model: str = "meta-llama/llama-3-70b-instruct") -> None:
+    def __init__(self, *, model: str = "meta/meta-llama-3-70b-instruct") -> None:
         self.model = model
 
     def _call_llm(self, prompt: str, *, node_label: str) -> str:

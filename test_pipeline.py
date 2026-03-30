@@ -1,9 +1,9 @@
-"""Test script — runs the pipeline and prints every stage's output.
+"""Test script — runs the ranking-centric pipeline and prints every stage's output.
 
 Usage:
     python test_pipeline.py
 
-Requires: Neo4j running, .env configured.
+Requires: .env configured.
 MongoDB is optional (pipeline continues without it).
 """
 
@@ -88,7 +88,7 @@ async def main():
                 print(f"        - {k}: {v}")
 
     # ── Stage 3: Structured results ──────────────────────────
-    _divider("STAGE 3 - Structured Results (from Neo4j)")
+    _divider("STAGE 3 - Structured Results (in-code structurer)")
     structured = result.get("structured_results", [])
     print(f"Total structured results: {len(structured)}")
     for i, s in enumerate(structured, 1):
@@ -116,16 +116,6 @@ async def main():
     print(f"Insight items: {len(items)}")
     for item in items[:5]:
         print(f"  - {json.dumps(item, default=str)[:200]}")
-
-    # ── Stage 5: Gaps / missing data ─────────────────────────
-    _divider("STAGE 5 - Missing Data Targets")
-    missing = result.get("missing_data_targets", [])
-    if missing:
-        print(f"Gaps found ({len(missing)}):")
-        for m in missing:
-            print(f"  ! {m}")
-    else:
-        print("No gaps -- pipeline is satisfied with the data collected.")
 
     # ── SUMMARY TABLE — all entities with metrics ────────────
     _divider("SUMMARY TABLE - Entities & Metrics (Unranked)")

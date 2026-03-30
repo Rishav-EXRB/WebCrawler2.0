@@ -655,7 +655,7 @@ class RankingEngine:
     LLM selects relevant columns and weights; all scoring is deterministic math.
     """
 
-    def __init__(self, *, model: str = "meta-llama/llama-3-70b-instruct") -> None:
+    def __init__(self, *, model: str = "meta/meta-llama-3-70b-instruct") -> None:
         self.model = model
 
     def rank(

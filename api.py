@@ -4,7 +4,7 @@ Endpoints:
   POST /crawl/rank             — Start pipeline (returns job_id)
   GET  /crawl/rank/{id}/stream — SSE stream of live events
   GET  /crawl/rank/{id}        — Poll for final result
-  POST /crawl/a2a              — Agent-to-agent validation pipeline
+  POST /crawl/a2a              — Deprecated endpoint (returns migration guidance)
   GET  /health
   GET  /cost-summary
 
@@ -15,10 +15,12 @@ Run:
 from __future__ import annotations
 
 import asyncio
-from contextlib import asynccontextmanager
+import csv
 from dataclasses import asdict, is_dataclass
+import io
 import json
 import os
+from pathlib import Path
 import uuid
 from datetime import datetime, timezone, timedelta
 from typing import Any, AsyncGenerator
@@ -40,21 +42,14 @@ def _validate_env() -> None:
     if not mongo_uri.startswith(("mongodb://", "mongodb+srv://")):
         errors.append(
             f"  MONGO_URI={mongo_uri!r} — must start with 'mongodb://' or 'mongodb+srv://'\n"
-            "  (Did you accidentally paste the Neo4j bolt URI here?)"
-        )
-
-    neo4j_uri = os.getenv("NEO4J_URI", "bolt://localhost:7687")
-    if not neo4j_uri.startswith(("bolt://", "bolt+s://", "neo4j://", "neo4j+s://")):
-        errors.append(
-            f"  NEO4J_URI={neo4j_uri!r} — must start with 'bolt://' or 'neo4j://'\n"
-            "  (Did you accidentally paste the MongoDB URI here?)"
+            "  (Did you accidentally paste a non-MongoDB URI here?)"
         )
 
     if errors:
         msg = "❌ Environment variable errors — fix your .env file:\n\n" + "\n\n".join(errors)
         raise RuntimeError(msg)
 
-    print("✅ Env validated — MONGO_URI and NEO4J_URI look correct.")
+    print("✅ Env validated — MONGO_URI looks correct.")
 
 _validate_env()
 
@@ -63,19 +58,7 @@ from crawler.cost_tracker import tracker, new_tracker  # noqa: E402
 from crawler.agents import Orchestrator            # noqa: E402
 
 
-# ── Lifespan: clean up Neo4j driver on shutdown ───────────────
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    yield
-    try:
-        from crawler.neo4j_client import close as close_neo4j
-        await close_neo4j()
-        print("[API] Neo4j driver closed.")
-    except Exception as exc:
-        print(f"[API] Neo4j cleanup error: {exc}")
-
-
-app = FastAPI(title="WebCrawler Ranking Pipeline", version="2.2.0", lifespan=lifespan)
+app = FastAPI(title="WebCrawler Ranking Pipeline", version="2.3.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -86,6 +69,8 @@ app.add_middleware(
 
 _jobs: dict[str, dict[str, Any]] = {}
 _JOB_TTL = timedelta(hours=6)
+_RUN_HISTORY_DIR = Path(os.getenv("RUN_HISTORY_DIR", "./run_outputs"))
+_RUN_HISTORY_INDEX = _RUN_HISTORY_DIR / "index.json"
 
 
 def _normalize_graph_result(payload: Any) -> dict[str, Any]:
@@ -152,6 +137,155 @@ def _cleanup_stale_jobs() -> None:
         print(f"[API] Cleaned up {len(stale_ids)} stale jobs (ttl={_JOB_TTL}).")
 
 
+def _ensure_history_dir() -> None:
+    _RUN_HISTORY_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def _load_history_index() -> list[dict[str, Any]]:
+    _ensure_history_dir()
+    if not _RUN_HISTORY_INDEX.exists():
+        return []
+    try:
+        data = json.loads(_RUN_HISTORY_INDEX.read_text())
+        if isinstance(data, list):
+            return [item for item in data if isinstance(item, dict)]
+    except Exception:
+        pass
+    return []
+
+
+def _save_history_index(items: list[dict[str, Any]]) -> None:
+    _ensure_history_dir()
+    _RUN_HISTORY_INDEX.write_text(json.dumps(items, ensure_ascii=True, indent=2))
+
+
+def _run_file_path(run_id: str) -> Path:
+    return _RUN_HISTORY_DIR / f"{run_id}.json"
+
+
+def _persist_run_snapshot(job: dict[str, Any]) -> None:
+    run_id = str(job.get("job_id", "")).strip()
+    if not run_id:
+        return
+
+    _ensure_history_dir()
+    payload = {
+        "job_id": run_id,
+        "status": job.get("status", ""),
+        "query": job.get("query", ""),
+        "started_at": job.get("started_at"),
+        "completed_at": job.get("completed_at"),
+        "session_id": job.get("session_id", ""),
+        "ranking_result": job.get("ranking_result") or {},
+        "insights": job.get("insights") or {"summary": "", "items": [], "metadata": {}},
+        "cost_summary": job.get("cost_summary") or {},
+        "error": job.get("error"),
+    }
+    _run_file_path(run_id).write_text(json.dumps(payload, ensure_ascii=True, indent=2, default=str))
+
+    ranking = payload.get("ranking_result") or {}
+    entities = ranking.get("entities") if isinstance(ranking, dict) else []
+    top_entity = entities[0].get("name", "") if isinstance(entities, list) and entities else ""
+
+    summary = {
+        "run_id": run_id,
+        "query": payload.get("query", ""),
+        "status": payload.get("status", ""),
+        "started_at": payload.get("started_at"),
+        "completed_at": payload.get("completed_at"),
+        "session_id": payload.get("session_id", ""),
+        "entity_count": len(entities) if isinstance(entities, list) else 0,
+        "top_entity": top_entity,
+    }
+
+    index = _load_history_index()
+    by_id: dict[str, dict[str, Any]] = {str(item.get("run_id", "")): item for item in index if item.get("run_id")}
+    by_id[run_id] = summary
+
+    merged = list(by_id.values())
+    merged.sort(key=lambda x: str(x.get("completed_at") or x.get("started_at") or ""), reverse=True)
+    _save_history_index(merged[:500])
+
+
+def _load_persisted_run(run_id: str) -> dict[str, Any] | None:
+    path = _run_file_path(run_id)
+    if not path.exists():
+        return None
+    try:
+        data = json.loads(path.read_text())
+        return data if isinstance(data, dict) else None
+    except Exception:
+        return None
+
+
+def _rank_result_to_csv(ranking_result: dict[str, Any]) -> str:
+    entities = ranking_result.get("entities", []) if isinstance(ranking_result, dict) else []
+    if not isinstance(entities, list) or not entities:
+        return "rank,name,entity_type,composite_score\n"
+
+    prop_keys: set[str] = set()
+    score_keys: set[str] = set()
+    crit_score_keys: set[str] = set()
+    for e in entities:
+        if not isinstance(e, dict):
+            continue
+        props = e.get("properties", {})
+        if isinstance(props, dict):
+            prop_keys.update(str(k) for k in props.keys())
+        alg = e.get("algorithm_scores", {})
+        if isinstance(alg, dict):
+            score_keys.update(str(k) for k in alg.keys())
+        crit_scores = e.get("criterion_scores", {})
+        if isinstance(crit_scores, dict):
+            crit_score_keys.update(str(k) for k in crit_scores.keys())
+
+    sorted_props = sorted(prop_keys)
+    sorted_scores = sorted(score_keys)
+    sorted_criteria = sorted(crit_score_keys)
+
+    headers = [
+        "rank",
+        "name",
+        "entity_type",
+        "composite_score",
+        "description",
+        "source_urls",
+        "missing_criteria",
+    ] + [f"algorithm_{k}" for k in sorted_scores] + [f"criterion_{k}" for k in sorted_criteria] + [f"property_{k}" for k in sorted_props]
+
+    output = io.StringIO()
+    writer = csv.DictWriter(output, fieldnames=headers)
+    writer.writeheader()
+
+    for e in entities:
+        if not isinstance(e, dict):
+            continue
+        row = {
+            "rank": e.get("rank", ""),
+            "name": e.get("name", ""),
+            "entity_type": e.get("entity_type", ""),
+            "composite_score": e.get("composite_score", ""),
+            "description": e.get("description", ""),
+            "source_urls": "; ".join(e.get("source_urls", []) or []),
+            "missing_criteria": "; ".join(e.get("missing_criteria", []) or []),
+        }
+        alg = e.get("algorithm_scores", {})
+        if isinstance(alg, dict):
+            for key in sorted_scores:
+                row[f"algorithm_{key}"] = alg.get(key, "")
+        crit = e.get("criterion_scores", {})
+        if isinstance(crit, dict):
+            for key in sorted_criteria:
+                row[f"criterion_{key}"] = crit.get(key, "")
+        props = e.get("properties", {})
+        if isinstance(props, dict):
+            for key in sorted_props:
+                row[f"property_{key}"] = props.get(key, "")
+        writer.writerow(row)
+
+    return output.getvalue()
+
+
 def _sse(event: str, data: Any) -> str:
     return f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False, default=str)}\n\n"
 
@@ -163,14 +297,10 @@ _NODE_LABELS: dict[str, str] = {
     "url_discovery":        "Discovering URLs via SearXNG search",
     "url_relevance_filter": "Filtering URLs by query relevance",
     "web_crawler":          "Crawling pages (crawl4ai + Playwright MCP + httpx)",
-    "source_verifier":      "Verifying source credibility",
+    "url_verifier":         "Verifying URLs (metadata + relevance + dedupe)",
+    "source_passthrough":   "Forwarding URL-verified sources",
     "mongo_logger":         "Persisting to MongoDB + ChromaDB",
-    "entity_extractor":     "Extracting knowledge graph triples",
-    "neo4j_ingester":       "Ingesting entities into Neo4j",
-    "graph_structurer":     "Querying Neo4j → StructuredResults",
-    "insights_generator":   "Generating explainability insights",
-    "metrics_evaluator":    "Checking for missing metric gaps",
-    "investigator":         "Investigating missing metrics via autonomous agent",
+    "incode_structurer":    "Building structured results for ranking",
 }
 
 # Keys to count in node outputs for richer SSE payloads
@@ -178,18 +308,13 @@ _COUNT_KEYS: dict[str, str] = {
     "discovered_urls":      "urls",
     "crawled_docs":         "pages",
     "verified_sources":     "sources",
-    "graph_entities":       "entities",
     "structured_results":   "results",
-    "insights_items":       "insights",
-    "missing_data_targets": "gaps",
-    "investigator_findings":"findings",
 }
 
 
 class RankRequest(BaseModel):
     query: str = Field(..., description="The ranking question to research.")
     top_n: int = Field(default=10, ge=1, le=100, description="How many top results to return.")
-    max_retries: int = Field(default=2, ge=0, le=5)
     min_credibility: float = Field(default=0.5, ge=0.0, le=1.0)
     min_relevance: float = Field(default=0.3, ge=0.0, le=1.0, description="Minimum relevance score to keep a source.")
     use_searxng_search: bool = Field(default=True, description="Enable local SearXNG metasearch.")
@@ -225,7 +350,7 @@ class A2ACrawlResponse(BaseModel):
 async def _run_rank_pipeline(job_id: str, query: str, config: dict, top_n: int = 10) -> None:
     """
     Full pipeline:
-      Phase 1 — LangGraph: crawl → extract → Neo4j → StructuredResults
+      Phase 1 — LangGraph: crawl → verify → extract → in-code structuring
       Phase 2 — RankingEngine: StructuredResults → weighted composite → RankingResult
 
     Uses graph.astream(stream_mode="updates") to emit real-time SSE events
@@ -280,23 +405,13 @@ async def _run_rank_pipeline(job_id: str, query: str, config: dict, top_n: int =
         insights_summary   = result.get("insights_summary", "")
         insights_items     = result.get("insights_items", [])
         insights_metadata  = result.get("insights_metadata", {})
-        missing_targets    = result.get("missing_data_targets", [])
-
-        if missing_targets:
-            push("agent_message", {
-                "from": "metrics_evaluator",
-                "to": "intent_parser",
-                "content": f"Triggered retry loop — {len(missing_targets)} missing metric targets",
-                "missing": missing_targets,
-            })
-
         push("phase_complete", {"phase": "crawl", "label": f"Crawl complete — {len(structured_results)} entities ready for ranking", "entities": len(structured_results)})
 
         # ── Phase 2: Ranking Engine ───────────────────────────
         push("phase_start", {"phase": "ranking", "label": "Starting ranking engine"})
 
         if not structured_results:
-            msg = "No structured results were produced. Ranking cannot proceed. Verify Neo4j connectivity and source coverage."
+            msg = "No structured results were produced. Ranking cannot proceed. Verify source coverage and URL verifier filters."
             push("error", {"message": msg})
             job.update({
                 "status": "failed",
@@ -310,6 +425,7 @@ async def _run_rank_pipeline(job_id: str, query: str, config: dict, top_n: int =
                 "error": msg,
                 "completed_at": datetime.now(timezone.utc).isoformat(),
             })
+            _persist_run_snapshot(job)
             push("done", {"status": "failed", "job_id": job_id})
             return
 
@@ -362,6 +478,7 @@ async def _run_rank_pipeline(job_id: str, query: str, config: dict, top_n: int =
             "cost_summary":   result.get("cost_summary", job_tracker.get_summary()),
             "completed_at":   datetime.now(timezone.utc).isoformat(),
         })
+        _persist_run_snapshot(job)
         push("done", {"status": "completed", "job_id": job_id})
 
     except Exception as exc:
@@ -369,6 +486,7 @@ async def _run_rank_pipeline(job_id: str, query: str, config: dict, top_n: int =
         print(f"[Pipeline] ERROR job={job_id}:\n{traceback.format_exc()}")
         push("error", {"message": str(exc)})
         job.update({"status": "failed", "error": str(exc), "completed_at": datetime.now(timezone.utc).isoformat()})
+        _persist_run_snapshot(job)
 
 
 # ── Endpoints ─────────────────────────────────────────────────
@@ -386,7 +504,6 @@ async def start_rank(request: RankRequest):
         "cost_summary": {}, "session_id": "", "error": None,
     }
     config = {
-        "max_retries": request.max_retries,
         "min_credibility": request.min_credibility,
         "min_relevance": request.min_relevance,
         "enable_searxng_search": request.use_searxng_search,
@@ -423,16 +540,65 @@ async def stream_rank_events(job_id: str):
 
 @app.get("/crawl/rank/{job_id}")
 async def get_rank_result(job_id: str):
-    if job_id not in _jobs:
-        raise HTTPException(status_code=404, detail="Job not found")
-    return _jobs[job_id]
+    if job_id in _jobs:
+        return _jobs[job_id]
+    persisted = _load_persisted_run(job_id)
+    if persisted is not None:
+        return persisted
+    raise HTTPException(status_code=404, detail="Job not found")
+
+
+@app.get("/runs")
+async def list_runs(limit: int = 50):
+    limit = max(1, min(limit, 200))
+    items = _load_history_index()
+    return {"runs": items[:limit]}
+
+
+@app.get("/runs/{run_id}")
+async def get_run(run_id: str):
+    if run_id in _jobs:
+        return _jobs[run_id]
+    persisted = _load_persisted_run(run_id)
+    if persisted is not None:
+        return persisted
+    raise HTTPException(status_code=404, detail="Run not found")
+
+
+@app.get("/runs/{run_id}/csv")
+async def export_run_csv(run_id: str):
+    run = _jobs.get(run_id) or _load_persisted_run(run_id)
+    if run is None:
+        raise HTTPException(status_code=404, detail="Run not found")
+
+    ranking_result = run.get("ranking_result") if isinstance(run, dict) else None
+    if not isinstance(ranking_result, dict) or not ranking_result:
+        raise HTTPException(status_code=400, detail="No ranking result available for this run")
+
+    csv_text = _rank_result_to_csv(ranking_result)
+    filename = f"run_{run_id}_output.csv"
+    headers = {"Content-Disposition": f'attachment; filename="{filename}"'}
+    return StreamingResponse(iter([csv_text]), media_type="text/csv", headers=headers)
 
 
 @app.post("/crawl/a2a", response_model=A2ACrawlResponse)
 async def crawl_agent_to_agent(request: A2ACrawlRequest):
-    pipeline = Orchestrator(max_a2a_rounds=request.max_rounds)
-    result = await pipeline.a2a_run(query=request.query, required_metrics=request.required_metrics)
-    return A2ACrawlResponse(**result.to_dict())
+    return A2ACrawlResponse(
+        status="deprecated",
+        message=(
+            "The /crawl/a2a endpoint is deprecated in ranking-only mode. "
+            "Use POST /crawl/rank for all ranking workflows."
+        ),
+        session_id="",
+        query=request.query,
+        required_metrics=request.required_metrics,
+        available_metrics=[],
+        missing_metrics=request.required_metrics,
+        entities=[],
+        communication_log=[],
+        rounds_used=0,
+        cost_summary={},
+    )
 
 
 @app.get("/health")

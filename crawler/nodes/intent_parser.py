@@ -45,21 +45,6 @@ Return ONLY valid JSON, no markdown, no explanation.
 """
 
 
-_RETRY_PROMPT = """\
-Previous search found these entities but is missing data for: {missing}
-
-Generate 6-8 NEW search queries specifically to find values for those missing metrics.
-Search across ALL available sources — blogs, news articles, startup directories,
-government databases, company profiles, interviews, and official pages.
-Do NOT limit to any particular source type.
-
-Target these entities: {entities}
-
-Return ONLY a JSON array of query objects:
-[{{"query": "...", "topic": "...", "preferences": [], "priority": "high"}}]
-"""
-
-
 async def parse_intent(
     state: State, config: Optional[RunnableConfig] = None
 ) -> dict[str, Any]:
@@ -69,68 +54,6 @@ async def parse_intent(
     if not state.user_query.strip():
         print("[IntentParser] Empty user_query received; skipping query generation.")
         return {"search_queries": [], "target_metrics": []}
-
-    # Retry mode for missing metrics
-    if state.retry_count > 0 and state.missing_data_targets:
-        pairs: list[tuple[str, str]] = []
-        for target in state.missing_data_targets[:8]:
-            if "::" in target:
-                entity, metric = target.split("::", 1)
-                entity = entity.strip()
-                metric = metric.strip()
-                if entity and metric:
-                    pairs.append((entity, metric))
-
-        entity_names = list({entity for entity, _ in pairs})
-        missing_metrics = list({metric for _, metric in pairs})
-
-        if not entity_names or not missing_metrics:
-            # Backward-compatible fallback for old target formatting.
-            entity_names = list({t.split(" ")[0] for t in state.missing_data_targets[:8]})
-            missing_metrics = list(
-                {" ".join(t.split(" ")[1:]) for t in state.missing_data_targets[:8]}
-            )
-
-        prompt = _RETRY_PROMPT.format(
-            missing=", ".join(missing_metrics[:5]),
-            entities=", ".join(entity_names[:8]),
-        )
-
-        t0 = time.time()
-
-        output = replicate.run(
-            configuration.model,
-            input={"prompt": prompt, "max_tokens": 1024, "temperature": 0.5},
-        )
-
-        raw_text = "".join(str(c) for c in output)
-
-        tracker.record(
-            node="intent_parser",
-            model=configuration.model,
-            input_tokens=len(prompt) // 4,
-            output_tokens=len(raw_text) // 4,
-            latency_s=time.time() - t0,
-        )
-
-        try:
-            cleaned = raw_text.strip()
-
-            if cleaned.startswith("```"):
-                cleaned = cleaned.split("\n", 1)[1].rsplit("```", 1)[0]
-
-            idx = cleaned.find("[")
-            if idx != -1:
-                cleaned = cleaned[idx:]
-
-            queries = [SearchQuery(**q) for q in json.loads(cleaned)]
-
-            print(f"[IntentParser] Retry: {len(queries)} targeted queries")
-
-            return {"search_queries": queries}
-
-        except Exception as exc:
-            print(f"[IntentParser] Retry parse failed: {exc}")
 
     # First pass — full intent parsing
     prompt = f"{_SYSTEM_PROMPT}\n\nUser question:\n{state.user_query}"

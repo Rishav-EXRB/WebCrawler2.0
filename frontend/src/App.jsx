@@ -53,16 +53,14 @@ function normaliseRanking(raw) {
 const CRAWL_NODES = [
   { id: "intent_parser",    label: "Intent Parser",   icon: "◎" },
   { id: "url_discovery",    label: "URL Discovery",   icon: "⊕" },
+  { id: "url_relevance_filter", label: "URL Relevance", icon: "⊙" },
   { id: "web_crawler",      label: "Web Crawler",     icon: "⊞" },
-  { id: "source_verifier",  label: "Source Verifier", icon: "⊛" },
+  { id: "url_verifier",     label: "URL Verifier",    icon: "◇" },
+  { id: "source_passthrough",  label: "Source Passthrough", icon: "⊛" },
   { id: "mongo_logger",     label: "Mongo Logger",    icon: "⊟" },
 ];
 const GRAPH_NODES = [
-  { id: "entity_extractor", label: "Entity Extractor", icon: "⊡" },
-  { id: "neo4j_ingester",   label: "Neo4j Ingester",   icon: "⊠" },
-  { id: "graph_structurer", label: "Graph Structurer", icon: "⋈" },
-  { id: "insights_generator",label: "Insights Generator", icon: "✶" },
-  { id: "metrics_evaluator",label: "Metrics Eval",     icon: "⊗" },
+  { id: "incode_structurer", label: "In-Code Structurer", icon: "⋈" },
 ];
 const RANK_NODES = [
   { id: "ranking_engine", label: "Ranking Engine", role: "LLM criteria selection + min-max composite scoring" },
@@ -151,6 +149,54 @@ const css = `
   }
   .run-btn:hover { background:#fff; }
   .run-btn:disabled { background:var(--muted); cursor:not-allowed; color:#333; }
+  .sub-btn {
+    background:transparent; color:var(--accent);
+    font-family:'Syne',sans-serif; font-weight:700; font-size:0.72rem;
+    letter-spacing:0.08em; text-transform:uppercase;
+    border:1px solid var(--accent); padding:0 1rem; cursor:pointer;
+    transition:all 0.15s; white-space:nowrap;
+  }
+  .sub-btn:hover { background:rgba(0,229,255,0.08); }
+  .sub-btn:disabled { border-color:var(--muted); color:var(--muted); cursor:not-allowed; }
+
+  .history-panel {
+    margin-top: -1.3rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    padding: 0.8rem;
+  }
+  .history-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 0.55rem;
+  }
+  .history-title {
+    font-size: 0.58rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .history-list { display:flex; flex-direction:column; gap:0.35rem; max-height:190px; overflow-y:auto; }
+  .history-row {
+    display:flex; align-items:center; gap:0.6rem;
+    border:1px solid var(--border); padding:0.45rem 0.55rem;
+    font-size:0.66rem;
+  }
+  .history-query { color: var(--text); max-width:420px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .history-meta { color: var(--muted); font-size:0.58rem; }
+  .history-tag {
+    font-size:0.54rem; letter-spacing:0.08em; text-transform:uppercase;
+    border:1px solid var(--border); padding:0.08rem 0.3rem; color:var(--muted);
+  }
+  .history-tag.completed { color: var(--agents); border-color: var(--agents); }
+  .history-tag.failed { color: var(--error); border-color: var(--error); }
+  .history-actions { margin-left:auto; display:flex; gap:0.4rem; }
+  .history-btn {
+    background: transparent; color: var(--accent);
+    border:1px solid var(--border); padding:0.18rem 0.45rem;
+    font-size:0.58rem; cursor:pointer; text-decoration:none;
+  }
+  .history-btn:hover { border-color: var(--accent); }
 
   /* Status */
   .status-bar {
@@ -220,7 +266,6 @@ const css = `
   .agent-name   { padding:0.1rem 0.4rem; font-size:0.6rem; font-weight:600; text-transform:uppercase; letter-spacing:0.1em; }
   .agent-name.orchestrator    { background:rgba(0,229,255,0.1);   color:var(--accent); }
   .agent-name.ranking_engine  { background:rgba(245,158,11,0.12); color:var(--rank); }
-  .agent-name.metrics_evaluator{ background:rgba(139,92,246,0.1); color:var(--graph); }
   .agent-name.intent_parser   { background:rgba(99,102,241,0.1);  color:#818cf8; }
   .agent-name.crawler_agent   { background:rgba(6,182,212,0.1);   color:var(--crawl); }
   .agent-name.validator       { background:rgba(16,185,129,0.1);  color:var(--agents); }
@@ -370,6 +415,18 @@ function fmtTime(ts) {
   return d.toLocaleTimeString("en-US", { hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" });
 }
 
+function fmtDate(ts) {
+  if (!ts) return "";
+  const d = new Date(ts);
+  return d.toLocaleString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 function logLabel(ev) {
   switch (ev.type) {
     case "phase_start":    return `▶ ${ev.label || ev.phase}`;
@@ -401,6 +458,10 @@ export default function App() {
   const [rankedTable, setRankedTable] = useState(null);
   const [insights,    setInsights]    = useState({ summary: "", items: [], metadata: {} });
   const [error,       setError]       = useState(null);
+  const [historyRuns, setHistoryRuns] = useState([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyError, setHistoryError] = useState("");
+  const [selectedRunId, setSelectedRunId] = useState("");
 
   const logRef   = useRef(null);
   const agentRef = useRef(null);
@@ -408,6 +469,55 @@ export default function App() {
 
   useEffect(() => { if (logRef.current)   logRef.current.scrollTop   = logRef.current.scrollHeight; },   [events]);
   useEffect(() => { if (agentRef.current) agentRef.current.scrollTop = agentRef.current.scrollHeight; }, [agentMsgs]);
+
+  const buildNodeStatesFromEvents = useCallback((evts) => {
+    const states = {};
+    (evts || []).forEach((ev) => {
+      if (ev?.type === "node_start" && ev?.node) states[ev.node] = "active";
+      if (ev?.type === "node_complete" && ev?.node) states[ev.node] = "done";
+    });
+    return states;
+  }, []);
+
+  const fetchHistory = useCallback(async () => {
+    setHistoryLoading(true);
+    setHistoryError("");
+    try {
+      const res = await fetch(`${API}/runs?limit=50`);
+      if (!res.ok) throw new Error(`Failed to fetch runs (${res.status})`);
+      const data = await res.json();
+      setHistoryRuns(Array.isArray(data.runs) ? data.runs : []);
+    } catch (err) {
+      setHistoryError(err?.message || "Failed to load run history");
+    } finally {
+      setHistoryLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { fetchHistory(); }, [fetchHistory]);
+
+  const loadRun = useCallback(async (runId) => {
+    try {
+      const res = await fetch(`${API}/runs/${runId}`);
+      if (!res.ok) throw new Error(`Failed to load run (${res.status})`);
+      const run = await res.json();
+
+      setSelectedRunId(runId);
+      setJobId(runId);
+      setQuery(run.query || "");
+      setJobStatus(run.status || "completed");
+      setError(run.error || null);
+      setRankedTable(normaliseRanking(run.ranking_result || run.ranked_table));
+      setInsights(run.insights || { summary: "", items: [], metadata: {} });
+
+      const runEvents = Array.isArray(run.events) ? run.events : [];
+      setEvents(runEvents);
+      setAgentMsgs(runEvents.filter((ev) => ev?.type === "agent_message"));
+      setNodeStates(buildNodeStatesFromEvents(runEvents));
+    } catch (err) {
+      setError(err?.message || "Failed to load run");
+    }
+  }, [buildNodeStatesFromEvents]);
 
   const handleEvent = useCallback((ev) => {
     setEvents(prev => [...prev, ev]);
@@ -419,7 +529,6 @@ export default function App() {
         items: Array.isArray(ev.items) ? ev.items : [],
         metadata: ev.metadata || {},
       });
-      setNodeStates(p => ({ ...p, insights_generator: "done" }));
     }
     if (ev.type === "agent_message") {
       setAgentMsgs(prev => [...prev, ev]);
@@ -433,7 +542,7 @@ export default function App() {
     if (!query.trim() || jobStatus === "running") return;
     setJobStatus("running");
     setEvents([]); setAgentMsgs([]); setNodeStates({});
-    setRankedTable(null); setInsights({ summary: "", items: [], metadata: {} }); setError(null); setJobId(null);
+    setRankedTable(null); setInsights({ summary: "", items: [], metadata: {} }); setError(null); setJobId(null); setSelectedRunId("");
 
     try {
       const res  = await fetch(`${API}/crawl/rank`, {
@@ -461,6 +570,8 @@ export default function App() {
             setRankedTable(normaliseRanking(result.ranking_result || result.ranked_table));
             setInsights(result.insights || { summary: "", items: [], metadata: {} });
             setJobStatus(result.status || "completed");
+            setSelectedRunId(finalId);
+            fetchHistory();
           });
 
       es.addEventListener("status", e => {
@@ -494,6 +605,7 @@ export default function App() {
   const allSources = rankedTable
     ? [...new Set(rankedTable.rows.flatMap(r => r.source_urls || []))].filter(Boolean)
     : [];
+  const exportReady = Boolean(jobId && rankedTable && jobStatus !== "running");
 
   return (
     <>
@@ -506,7 +618,7 @@ export default function App() {
           <div className="logo-mark">WC</div>
           <div>
             <div className="header-title">WebCrawler Intelligence</div>
-            <div className="header-sub">Multi-agent ranking pipeline · Neo4j · LangGraph</div>
+            <div className="header-sub">Ranking pipeline · URL verification · LangGraph</div>
           </div>
         </header>
 
@@ -539,7 +651,57 @@ export default function App() {
           >
             {jobStatus === "running" ? "Running…" : "▶ Run"}
           </button>
+          <a
+            className="sub-btn"
+            href={exportReady ? `${API}/runs/${jobId}/csv` : "#"}
+            onClick={(e) => { if (!exportReady) e.preventDefault(); }}
+            title={exportReady ? "Export current run output as CSV" : "Run pipeline first to export CSV"}
+          >
+            Export CSV
+          </a>
         </div>
+
+        <section className="history-panel">
+          <div className="history-head">
+            <div className="history-title">Previous Runs</div>
+            <button className="history-btn" onClick={fetchHistory} disabled={historyLoading}>
+              {historyLoading ? "Refreshing..." : "Refresh"}
+            </button>
+          </div>
+
+          {historyError && (
+            <div style={{ color: "var(--error)", fontSize: "0.64rem", marginBottom: "0.4rem" }}>
+              {historyError}
+            </div>
+          )}
+
+          <div className="history-list">
+            {historyRuns.length === 0 && (
+              <div style={{ color: "var(--muted)", fontSize: "0.64rem" }}>
+                No saved runs yet.
+              </div>
+            )}
+            {historyRuns.map((run) => (
+              <div key={run.run_id} className="history-row">
+                <span className={`history-tag ${run.status || ""}`}>{run.status || "unknown"}</span>
+                <div>
+                  <div className="history-query" title={run.query || ""}>{run.query || "(no query)"}</div>
+                  <div className="history-meta">
+                    {fmtDate(run.completed_at || run.started_at)} {run.entity_count ? `· ${run.entity_count} entities` : ""} {run.top_entity ? `· top: ${run.top_entity}` : ""}
+                  </div>
+                </div>
+                <div className="history-actions">
+                  <button className="history-btn" onClick={() => loadRun(run.run_id)}>
+                    {selectedRunId === run.run_id ? "Loaded" : "View"}
+                  </button>
+                  <a className="history-btn" href={`${API}/runs/${run.run_id}/csv`}>
+                    CSV
+                  </a>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
 
         {/* Status bar */}
         {jobStatus !== "idle" && (
@@ -573,7 +735,7 @@ export default function App() {
               </div>
 
               <div className="phase-group">
-                <div className="phase-label graph">02 · Graph Layer</div>
+                <div className="phase-label graph">02 · Structuring Layer</div>
                 {GRAPH_NODES.map(n => (
                   <div key={n.id} className={`node-item ${ns(n.id)}`}>
                     <span className="node-icon">{ns(n.id) === "active" ? <span className="spinner" /> : n.icon}</span>
@@ -668,9 +830,9 @@ export default function App() {
           <div className="empty-state">
             <div className="empty-glyph">WC</div>
             <div className="empty-text">
-              Type a ranking question above and press Run. The pipeline crawls the web,
-              builds a Neo4j knowledge graph, extracts entities and triples, then uses
-              a weighted min-max algorithm to produce a scored comparison table.
+              Type a ranking question above and press Run. The pipeline crawls and verifies
+              URLs, extracts entity metrics, structures results in-code, then applies a
+              weighted ranking ensemble to produce a scored comparison table.
             </div>
           </div>
         )}

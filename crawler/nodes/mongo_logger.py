@@ -2,11 +2,7 @@
 
 MongoDB is OPTIONAL. If MONGO_URI is missing, wrong, or the server is
 unreachable, the node logs a clear warning and continues the pipeline using
-a UUID as the session_id. The rest of the pipeline (Neo4j, ranking) is
-unaffected.
-
-Common misconfiguration: MONGO_URI set to the Neo4j bolt URI (bolt://...)
-Fix: MONGO_URI=mongodb://localhost:27017
+a UUID as the session_id.
 """
 
 from __future__ import annotations
@@ -32,12 +28,11 @@ _chroma_kb_cache: dict[tuple[str, str, int], Any] = {}
 def _validate_mongo_uri(uri: str) -> str | None:
     """Return an error message if URI is invalid, else None."""
     if not uri.startswith(("mongodb://", "mongodb+srv://")):
-        if uri.startswith(("bolt://", "neo4j://", "bolt+s://", "neo4j+s://")):
+        if uri.startswith(("bolt://", "bolt+s://")):
             return (
-                f"MONGO_URI looks like a Neo4j bolt URI: {uri!r}\n"
+                f"MONGO_URI looks like a non-MongoDB URI: {uri!r}\n"
                 "Fix your .env:\n"
                 "  MONGO_URI=mongodb://localhost:27017\n"
-                "  NEO4J_URI=bolt://localhost:7687"
             )
         return (
             f"MONGO_URI is invalid: {uri!r}\n"
@@ -64,7 +59,7 @@ async def _check_mongo_reachable() -> bool:
     """Ping MongoDB. Returns False instead of raising.
 
     Only caches a positive result. If MongoDB was previously down,
-    retries on the next call (matching neo4j_client behavior).
+    retries on the next call.
     """
     global _mongo_ok
     # Cache only positive state — retry if previously failed.

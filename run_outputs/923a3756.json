@@ -1,0 +1,1719 @@
+{
+  "job_id": "923a3756",
+  "status": "completed",
+  "query": "Top Incubators in Bangalore",
+  "started_at": "2026-03-30T07:29:45.159649+00:00",
+  "completed_at": "2026-03-30T07:37:08.119063+00:00",
+  "session_id": "69ca2773b70c6a701648c04e",
+  "ranking_result": {
+    "user_query": "Top Incubators in Bangalore",
+    "session_id": "69ca2773b70c6a701648c04e",
+    "ranking_rationale": "Ranking top incubators in Bangalore based on their funding capabilities, industry focus, and track record of successful startups.",
+    "algorithm": "topsis+borda+completeness_ensemble",
+    "criteria": [
+      {
+        "column": "Funding Amount",
+        "weight": 0.4,
+        "higher_is_better": true,
+        "rationale": "Incubators with higher funding amounts are more attractive to startups."
+      },
+      {
+        "column": "Industries",
+        "weight": 0.2,
+        "higher_is_better": true,
+        "rationale": "Incubators with a clear industry focus are more likely to provide targeted support."
+      },
+      {
+        "column": "Notable Startups",
+        "weight": 0.2,
+        "higher_is_better": true,
+        "rationale": "Incubators with a track record of successful startups are more credible."
+      },
+      {
+        "column": "Equity Taken",
+        "weight": 0.2,
+        "higher_is_better": false,
+        "rationale": "Incubators that take less equity are more startup-friendly."
+      }
+    ],
+    "entities": [
+      {
+        "rank": 1,
+        "name": "Startup Karnataka",
+        "entity_type": "Entity",
+        "description": "Startup Karnataka is a government-backed startup incubator that provides funding, mentorship, and infrastructure support to startups in Karnataka.",
+        "composite_score": 0.6764,
+        "algorithm_scores": {
+          "topsis": 0.5726,
+          "borda": 1.0,
+          "completeness": 0.1154
+        },
+        "criterion_scores": {
+          "Funding Amount": 1.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Bangalore",
+          "Funding Amount": "Up to \u20b950 lakhs",
+          "Industries": "Technology, Manufacturing, Services"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://nextwhatbusiness.com/business-incubators-in-india/"
+        ],
+        "missing_criteria": [
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 2,
+        "name": "NSRCEL, IIM Bangalore",
+        "entity_type": "Entity",
+        "description": "Incubates startups in social entrepreneurship programme",
+        "composite_score": 0.6662,
+        "algorithm_scores": {
+          "topsis": 0.5735,
+          "borda": 0.9474,
+          "completeness": 0.1923
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.22,
+          "Industries": 0.0,
+          "Notable Startups": 1.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Bangalore",
+          "Funding Amount": "Rs 11+ crore",
+          "Follow-on Funding": "Rs 33 crore",
+          "Industries": "Social Entrepreneurship",
+          "Notable Startups": "100+ ventures"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://yourstory.com/socialstory/2024/02/nsrcel-iim-b-incubates-100-startups-social-entrepreneurship-programme"
+        ],
+        "missing_criteria": [
+          "Industries",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 3,
+        "name": "Gastrotope",
+        "entity_type": "Entity",
+        "description": "Gastrotope is a startup incubator that focuses on food and agriculture startups, providing funding, mentorship, and networking opportunities.",
+        "composite_score": 0.5609,
+        "algorithm_scores": {
+          "topsis": 0.4062,
+          "borda": 0.9312,
+          "completeness": 0.1154
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.3,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Bangalore",
+          "Funding Amount": "Up to \u20b915 lakhs",
+          "Industries": "Food, Agriculture, Sustainability"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://www.devx.work/blog/top-startup-accelerators-incubators-in-bangalore"
+        ],
+        "missing_criteria": [
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 4,
+        "name": "KhudCo",
+        "entity_type": "Entity",
+        "description": "KhudCo is a startup incubator that focuses on social impact startups, providing funding, mentorship, and networking opportunities.",
+        "composite_score": 0.5571,
+        "algorithm_scores": {
+          "topsis": 0.3891,
+          "borda": 0.9474,
+          "completeness": 0.1154
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.2,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Bangalore",
+          "Funding Amount": "Up to \u20b910 lakhs",
+          "Industries": "Social Impact, Education, Healthcare"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://www.devx.work/blog/top-startup-accelerators-incubators-in-bangalore"
+        ],
+        "missing_criteria": [
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 5,
+        "name": "IIM Bangalore's NSRCEL",
+        "entity_type": "Entity",
+        "description": "NSRCEL is a startup incubator at IIM Bangalore that provides funding, mentorship, and networking opportunities to early-stage startups.",
+        "composite_score": 0.5472,
+        "algorithm_scores": {
+          "topsis": 0.3891,
+          "borda": 0.919,
+          "completeness": 0.1154
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.2,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Bangalore, India",
+          "Industries": "General | Technology, Education, Healthcare | Technology, E-commerce, Fintech",
+          "Funding Amount": "Up to \u20b910 lakhs | Up to \u20b950 lakhs"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://www.basetemplates.com/investors/top-5-incubators-in-banglore",
+          "https://nextwhatbusiness.com/business-incubators-in-india/",
+          "https://www.devx.work/blog/top-startup-accelerators-incubators-in-bangalore"
+        ],
+        "missing_criteria": [
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 6,
+        "name": "Startup Village",
+        "entity_type": "Entity",
+        "description": "Startup Village is a startup incubator and accelerator program in Bangalore, India, focusing on technology startups.",
+        "composite_score": 0.5393,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.9393,
+          "completeness": 0.0769
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Bangalore | Bangalore, India",
+          "Industries": "Technology, Software"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://startuptalky.com/incubator-accelerator-bangalore/",
+          "https://www.basetemplates.com/investors/top-5-incubators-in-banglore"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 7,
+        "name": "Startup Oasis",
+        "entity_type": "Entity",
+        "description": "Startup Oasis is a startup incubator that provides funding, mentorship, and networking opportunities to early-stage startups.",
+        "composite_score": 0.5388,
+        "algorithm_scores": {
+          "topsis": 0.4493,
+          "borda": 0.7895,
+          "completeness": 0.1538
+        },
+        "criterion_scores": {
+          "Funding Amount": 1.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 0.0
+        },
+        "properties": {
+          "Location": "Bangalore",
+          "Funding Amount": "Up to \u20b950 Lakhs | Up to \u20b920 lakhs",
+          "Equity Taken": "Up to 5%",
+          "Industries": "Technology, E-commerce, Fintech | Technology, Healthcare, Education"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://zeroado.com/blog/startup-incubators-and-accelerators-in-bangalore",
+          "https://www.devx.work/blog/top-startup-accelerators-incubators-in-bangalore"
+        ],
+        "missing_criteria": [
+          "Industries",
+          "Notable Startups"
+        ]
+      },
+      {
+        "rank": 8,
+        "name": "NSRCEL",
+        "entity_type": "Entity",
+        "description": "Incubator at Indian Institute of Management Bangalore (IIMB) providing access to mentorship, funding, and entrepreneurial network.",
+        "composite_score": 0.5373,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.8785,
+          "completeness": 0.2692
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Bangalore, Karnataka, India | IIM Bangalore, Bannerghatta Road, Bengaluru 560076",
+          "Industries": "Association, Education, Incubators, Training | Not specified",
+          "Funding Range": "$0 - $500K",
+          "Track Record": "585+ incubated ventures, 1,300+ launchpad companies, 6,900+ jobs created",
+          "Recognition": "NITI Aayog/AIM ranked among 12 'top performers' from 67 incubators nationally",
+          "Graduates Acquired By": "Qualcomm, Pegasystems, Brillio, Freshworks",
+          "Corporate Partners": "Goldman Sachs, ICICI Securities, Maruti Suzuki, Capgemini"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://beststartup.in/12-bangalore-based-incubators-companies-the-most-innovative-incubators-companies/",
+          "https://naraway.com/Blogs/bangalore-incubator-landscape-stage-funding-2026.html",
+          "https://www.linkedin.com/pulse/how-apply-seed-fund-incubator-nsrcel-iim-bangalore-raiseonic-sgvle"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 9,
+        "name": "Khudaii",
+        "entity_type": "Entity",
+        "description": "Khudaii is a startup incubator and accelerator program in Bangalore, India, focusing on social impact startups.",
+        "composite_score": 0.5308,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.915,
+          "completeness": 0.0769
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Bangalore, India",
+          "Industries": "Social Impact, Education"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://www.basetemplates.com/investors/top-5-incubators-in-banglore"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 10,
+        "name": "CIIE Initiatives",
+        "entity_type": "Entity",
+        "description": "CIIE Initiatives is a startup incubator and accelerator program in Bangalore, India, focusing on social impact startups.",
+        "composite_score": 0.5308,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.915,
+          "completeness": 0.0769
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Bangalore, India",
+          "Industries": "Social Impact, Education"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://www.basetemplates.com/investors/top-5-incubators-in-banglore"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 11,
+        "name": "NSRCEL IIM Bangalore",
+        "entity_type": "Entity",
+        "description": "Incubating startups for over 20 years, focusing on ventures that solve real problems with scalable impact across various sectors.",
+        "composite_score": 0.5307,
+        "algorithm_scores": {
+          "topsis": 0.3697,
+          "borda": 0.8583,
+          "completeness": 0.2692
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.01,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Bangalore, Karnataka",
+          "Founded": "2000",
+          "Graduated": "800+",
+          "Raised": "$150.0M",
+          "Active Since": "24 Years",
+          "Mentors": "200+",
+          "Notable Startups": "Social Impact Startup 1, Women-Led Startup"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://www.buildforindia.in/incubators/nsrcel-iim-bangalore/"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 12,
+        "name": "C-CAMP",
+        "entity_type": "Entity",
+        "description": "The Centre for Cellular and Molecular Platforms, an initiative supported by Department of Biotechnology, Govt of India, is a catalyst of cutting-edge research and innovation in the life sciences since 2009.",
+        "composite_score": 0.5265,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.9028,
+          "completeness": 0.0769
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Bangalore",
+          "Industries": "Life Sciences"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://www.ccamp.res.in/"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 13,
+        "name": "IKP Knowledge Park Life Science Incub",
+        "entity_type": "Entity",
+        "description": "A life science incubator with focus on medical devices and materials",
+        "composite_score": 0.5251,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.8988,
+          "completeness": 0.0769
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Secunderabad, Andhra Pradesh",
+          "Industries": "Life Science, Medical Devices, Materials"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://www.scribd.com/document/620478177/Incubators-List"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 14,
+        "name": "Idea Bubbles",
+        "entity_type": "Entity",
+        "description": "Healthtech startup",
+        "composite_score": 0.5209,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.8866,
+          "completeness": 0.0769
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Bangalore, Karnataka, India",
+          "Industries": "Consulting, Health Care, Incubators"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://beststartup.in/12-bangalore-based-incubators-companies-the-most-innovative-incubators-companies/"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 15,
+        "name": "Ginserv",
+        "entity_type": "Entity",
+        "description": "Provides infrastructure, ignition funding, entrepreneurial ecosystem, and knowledge-based services for startups",
+        "composite_score": 0.5194,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.8826,
+          "completeness": 0.0769
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Bangalore, Karnataka, India",
+          "Industries": "Consulting, Financial Services, Incubators, Venture Capital"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://beststartup.in/12-bangalore-based-incubators-companies-the-most-innovative-incubators-companies/"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 16,
+        "name": "IIITB Innovation Centre",
+        "entity_type": "Entity",
+        "description": "A dynamic platform for the convergence of digital technologies across diverse industry verticals, catalyzing deeptech solutions to emerge.",
+        "composite_score": 0.5172,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.8543,
+          "completeness": 0.1538
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Bangalore",
+          "Focus Areas": "Health, Agritech, Social Impact, Sustainability, Defense",
+          "Technology": "AI-ML, Blockchain, IoT, Quantum Computing, Data analytics",
+          "Our Offerings": "Access to faculty and industry mentors, Access to IIITB students, and researchers, A well-connected community of early adopters, Co-Creation Opportunities, Access to grants and private investments, Structured incubation process, Plug-and-play office and virtual incubation"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://ic.iiitb.ac.in/"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 17,
+        "name": "iCreate",
+        "entity_type": "Entity",
+        "description": "Incubation center in India focused on nurturing technology-driven startups to tackle major challenges.",
+        "composite_score": 0.5172,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.8543,
+          "completeness": 0.1538
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Bangalore, India",
+          "Target Audience": "Early to growth-stage startups with a team",
+          "Niche": "Technology and social impact",
+          "Key Sectors": "Electric vehicles, healthcare, and renewable energy"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://www.acceleratorapp.co/en/blogs/category/all/blog/top-startup-accelerators-incubators-bangalore-india/"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 18,
+        "name": "Agri Business Incubator",
+        "entity_type": "Entity",
+        "description": "An incubator focused on agriculture and allied sectors",
+        "composite_score": 0.5166,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.8745,
+          "completeness": 0.0769
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Andhra Pradesh",
+          "Industries": "Agriculture & allied sectors"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://www.scribd.com/document/620478177/Incubators-List"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 19,
+        "name": "Sigma Accelerator",
+        "entity_type": "Entity",
+        "description": "Social startup accelerator by Zinnov focused on creating affordable products for underserved markets in India.",
+        "composite_score": 0.5134,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.8543,
+          "completeness": 0.1154
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Bangalore, India",
+          "Target Audience": "Early-stage startup with a team",
+          "Niche": "Social impact, healthcare, education, smart-agri, sanitation and sustainable technology"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://www.acceleratorapp.co/en/blogs/category/all/blog/top-startup-accelerators-incubators-bangalore-india/"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 20,
+        "name": "Tata ELXSI",
+        "entity_type": "Entity",
+        "description": "Startup incubator and accelerator in Bangalore",
+        "composite_score": 0.5113,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.8704,
+          "completeness": 0.0385
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Bangalore"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://startuptalky.com/incubator-accelerator-bangalore/"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 21,
+        "name": "T-Hub",
+        "entity_type": "Entity",
+        "description": "Startup incubator and accelerator in Bangalore",
+        "composite_score": 0.5113,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.8704,
+          "completeness": 0.0385
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Bangalore"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://startuptalky.com/incubator-accelerator-bangalore/"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 22,
+        "name": "Srijan Capital",
+        "entity_type": "Entity",
+        "description": "Startup incubator and accelerator in Bangalore",
+        "composite_score": 0.5113,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.8704,
+          "completeness": 0.0385
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Bangalore"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://startuptalky.com/incubator-accelerator-bangalore/"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 23,
+        "name": "IIM Bangalore\u2019s business incubator",
+        "entity_type": "Entity",
+        "description": "IIM Bangalore\u2019s business incubator has helped over 600 women entrepreneurs build, scale up",
+        "composite_score": 0.5095,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.8543,
+          "completeness": 0.0769
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Bangalore",
+          "Supported Entrepreneurs": "600+ women"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://news.careers360.com/iim-bangalore-business-incubator-women-entrepreneurs-btech-niftem"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 24,
+        "name": "Founders Cube",
+        "entity_type": "Entity",
+        "description": "A coworking space and incubation center in Bangalore, offering various office spaces and facilities for start-ups and freelancers.",
+        "composite_score": 0.5095,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.8543,
+          "completeness": 0.0769
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Whitefield Main Road, Bangalore",
+          "Pricing": "Rs. 30,000/pm (Private Cabins), Rs. 5,000/pm (Dedicated Desk), Rs. 100/hr or Rs. 3,500/pm (Hot Desk), Rs. 5,000/pm (Registered Office), Rs. 2,000/pm (Virtual Office)"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://founderscube.com/"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 25,
+        "name": "PedalStart",
+        "entity_type": "Entity",
+        "description": "PedalStart is an incubator and accelerator program based in Bangalore, India.",
+        "composite_score": 0.5071,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.8583,
+          "completeness": 0.0385
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Bangalore",
+          "Industries": "Not specified"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://www.pedalstart.com/blr"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 26,
+        "name": "NSRCEL - IIM Bangalore",
+        "entity_type": "Entity",
+        "description": "Startup incubator and accelerator in Bangalore",
+        "composite_score": 0.5057,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.8543,
+          "completeness": 0.0385
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Bangalore"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://startuptalky.com/incubator-accelerator-bangalore/"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 27,
+        "name": "NASSCOM 10000 Startups",
+        "entity_type": "Entity",
+        "description": "Startup incubator and accelerator in Bangalore",
+        "composite_score": 0.5057,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.8543,
+          "completeness": 0.0385
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Bangalore"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://startuptalky.com/incubator-accelerator-bangalore/"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 28,
+        "name": "Kstart Capital",
+        "entity_type": "Entity",
+        "description": "Startup incubator and accelerator in Bangalore",
+        "composite_score": 0.5057,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.8543,
+          "completeness": 0.0385
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Bangalore"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://startuptalky.com/incubator-accelerator-bangalore/"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 29,
+        "name": "Khosla Labs",
+        "entity_type": "Entity",
+        "description": "Startup incubator and accelerator in Bangalore",
+        "composite_score": 0.5057,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.8543,
+          "completeness": 0.0385
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Bangalore"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://startuptalky.com/incubator-accelerator-bangalore/"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 30,
+        "name": "IIIT - Bangalore Innovation Centre",
+        "entity_type": "Entity",
+        "description": "Startup incubator and accelerator in Bangalore",
+        "composite_score": 0.5057,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.8543,
+          "completeness": 0.0385
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Bangalore"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://startuptalky.com/incubator-accelerator-bangalore/"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 31,
+        "name": "Global Incubation Services (GINSERV)",
+        "entity_type": "Entity",
+        "description": "Startup incubator and accelerator in Bangalore",
+        "composite_score": 0.5057,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.8543,
+          "completeness": 0.0385
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Bangalore"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://startuptalky.com/incubator-accelerator-bangalore/"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 32,
+        "name": "EDEN (Bangalore)",
+        "entity_type": "Entity",
+        "description": "EDEN is an incubation facility provided by IKP Knowledge Park.",
+        "composite_score": 0.5057,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.8543,
+          "completeness": 0.0385
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Bangalore"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://ikpknowledgepark.com/"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 33,
+        "name": "Bangalore Alpha Lab (BAL)",
+        "entity_type": "Entity",
+        "description": "Startup incubator and accelerator in Bangalore",
+        "composite_score": 0.5057,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.8543,
+          "completeness": 0.0385
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Bangalore"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://startuptalky.com/incubator-accelerator-bangalore/"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 34,
+        "name": "91 SpringBoard",
+        "entity_type": "Entity",
+        "description": "Startup incubator and accelerator in Bangalore",
+        "composite_score": 0.5057,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.8543,
+          "completeness": 0.0385
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Bangalore"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://startuptalky.com/incubator-accelerator-bangalore/"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 35,
+        "name": "NASSCOM 10K Warehouse Vizag",
+        "entity_type": "Entity",
+        "description": "A startup incubator located in Visakhapatnam, Andhra Pradesh",
+        "composite_score": 0.5057,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.8543,
+          "completeness": 0.0385
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Visakhapatnam, Andhra Pradesh"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://www.scribd.com/document/620478177/Incubators-List"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 36,
+        "name": "K-Tech Innovation Hub (CIF)",
+        "entity_type": "Entity",
+        "description": "K-Tech Innovation Hub is an incubation facility provided by IKP Knowledge Park.",
+        "composite_score": 0.5057,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.8543,
+          "completeness": 0.0385
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Bangalore"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://ikpknowledgepark.com/"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 37,
+        "name": "K-Tech Hub",
+        "entity_type": "Entity",
+        "description": "A hub for startups and innovators in Karnataka",
+        "composite_score": 0.5057,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.8543,
+          "completeness": 0.0385
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Bangalore"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://www.missionstartupkarnataka.org/karnataka-startup-cell"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 38,
+        "name": "Accel Atoms",
+        "entity_type": "Entity",
+        "description": "Non-dilutive early capital provider, founded in 2008 by Accel venture capital firm.",
+        "composite_score": 0.4903,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.7773,
+          "completeness": 0.1538
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Backed by Accel Partners",
+          "Funding Range": "Non-dilutive capital (no equity taken)",
+          "Portfolio": "27 investments, 2 exits",
+          "Unique Model": "1:1 mentorship from curated community of operators and founders"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://naraway.com/Blogs/bangalore-incubator-landscape-stage-funding-2026.html"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 39,
+        "name": "NASSCOM 10,000 Startups",
+        "entity_type": "Entity",
+        "description": "NASSCOM 10,000 Startups is a startup incubator that provides funding, mentorship, and networking opportunities to early-stage startups in India.",
+        "composite_score": 0.4855,
+        "algorithm_scores": {
+          "topsis": 0.3576,
+          "borda": 0.7814,
+          "completeness": 0.1538
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.5,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 0.6
+        },
+        "properties": {
+          "Location": "Bangalore | Bangalore, India",
+          "Funding Amount": "Up to \u20b925 Lakhs | Up to \u20b925 lakhs",
+          "Equity Taken": "Up to 2%",
+          "Industries": "Technology, Healthcare, Education | Technology, Software"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://zeroado.com/blog/startup-incubators-and-accelerators-in-bangalore",
+          "https://www.basetemplates.com/investors/top-5-incubators-in-banglore",
+          "https://nextwhatbusiness.com/business-incubators-in-india/",
+          "https://www.devx.work/blog/top-startup-accelerators-incubators-in-bangalore"
+        ],
+        "missing_criteria": [
+          "Industries",
+          "Notable Startups"
+        ]
+      },
+      {
+        "rank": 40,
+        "name": "JioGenNext",
+        "entity_type": "Entity",
+        "description": "An accelerator and incubator that has backed more than 180 companies and seen over 15 exits.",
+        "composite_score": 0.4802,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.7814,
+          "completeness": 0.0385
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "India",
+          "Funding Amount": "Not specified",
+          "Equity Taken": "Not specified",
+          "Industries": "Not specified",
+          "Notable Startups": "Not specified"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://www.failory.com/startups/india-accelerators-incubators"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 41,
+        "name": "Social Alpha",
+        "entity_type": "Entity",
+        "description": "Accelerator focused on social entrepreneurship and environmental innovation.",
+        "composite_score": 0.4794,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.7571,
+          "completeness": 0.1154
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Bangalore, India",
+          "Target Audience": "Early-stage startup with a team",
+          "Niche": "Social entrepreneurship, environmental innovation"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://www.acceleratorapp.co/en/blogs/category/all/blog/top-startup-accelerators-incubators-bangalore-india/"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 42,
+        "name": "Growth Labs",
+        "entity_type": "Entity",
+        "description": "Growth Labs is an incubation facility provided by IKP Knowledge Park.",
+        "composite_score": 0.4788,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.7773,
+          "completeness": 0.0385
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Bangalore"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://ikpknowledgepark.com/"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 43,
+        "name": "BioNest",
+        "entity_type": "Entity",
+        "description": "BioNest is an incubation facility provided by IKP Knowledge Park.",
+        "composite_score": 0.4788,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.7773,
+          "completeness": 0.0385
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Bangalore"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://ikpknowledgepark.com/"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 44,
+        "name": "A-LABS",
+        "entity_type": "Entity",
+        "description": "A-LABS is an incubation facility provided by IKP Knowledge Park.",
+        "composite_score": 0.4788,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.7773,
+          "completeness": 0.0385
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Bangalore"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://ikpknowledgepark.com/"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 45,
+        "name": "Meraki Labs",
+        "entity_type": "Entity",
+        "description": "B2B SaaS venture studio, founded in 2020.",
+        "composite_score": 0.4755,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.7571,
+          "completeness": 0.0769
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Not specified",
+          "Funding Range": "Not specified",
+          "Portfolio": "6 investments, 1 exit",
+          "Unique Model": "Partners with founders at idea stage to build companies from scratch"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://naraway.com/Blogs/bangalore-incubator-landscape-stage-funding-2026.html"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 46,
+        "name": "100Unicorns",
+        "entity_type": "Entity",
+        "description": "An accelerator and incubator that has made over 200 investments in Indian startups.",
+        "composite_score": 0.4731,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.7611,
+          "completeness": 0.0385
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "India",
+          "Funding Amount": "Not specified",
+          "Equity Taken": "Not specified",
+          "Industries": "Not specified",
+          "Notable Startups": "Not specified"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://www.failory.com/startups/india-accelerators-incubators"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 47,
+        "name": "Life Sciences Incubator",
+        "entity_type": "Entity",
+        "description": "Life Sciences Incubator is an incubation facility provided by IKP Knowledge Park.",
+        "composite_score": 0.4717,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.7571,
+          "completeness": 0.0385
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Bangalore"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://ikpknowledgepark.com/"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 48,
+        "name": "Karnataka Startup Cell",
+        "entity_type": "Entity",
+        "description": "A government-backed initiative to support startups in Karnataka",
+        "composite_score": 0.4717,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.7571,
+          "completeness": 0.0385
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Bangalore"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://www.missionstartupkarnataka.org/karnataka-startup-cell"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 49,
+        "name": "International One Health Incubator (IOHI)",
+        "entity_type": "Entity",
+        "description": "IOHI is an incubation facility provided by IKP Knowledge Park.",
+        "composite_score": 0.4717,
+        "algorithm_scores": {
+          "topsis": 0.3688,
+          "borda": 0.7571,
+          "completeness": 0.0385
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.0,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 1.0
+        },
+        "properties": {
+          "Location": "Bangalore"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://ikpknowledgepark.com/"
+        ],
+        "missing_criteria": [
+          "Funding Amount",
+          "Industries",
+          "Notable Startups",
+          "Equity Taken"
+        ]
+      },
+      {
+        "rank": 50,
+        "name": "Khudai",
+        "entity_type": "Entity",
+        "description": "A startup incubator and accelerator focused on social impact, providing funding, mentorship, and networking opportunities.",
+        "composite_score": 0.4656,
+        "algorithm_scores": {
+          "topsis": 0.3394,
+          "borda": 0.753,
+          "completeness": 0.1538
+        },
+        "criterion_scores": {
+          "Funding Amount": 0.2,
+          "Industries": 0.0,
+          "Notable Startups": 0.0,
+          "Equity Taken": 0.8
+        },
+        "properties": {
+          "Location": "Bangalore",
+          "Funding Amount": "Up to \u20b910 Lakhs",
+          "Equity Taken": "Up to 1%",
+          "Industries": "Social Impact, Education, Healthcare"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://zeroado.com/blog/startup-incubators-and-accelerators-in-bangalore"
+        ],
+        "missing_criteria": [
+          "Industries",
+          "Notable Startups"
+        ]
+      }
+    ],
+    "all_columns": [
+      "Niche",
+      "Raised",
+      "Founded",
+      "Mentors",
+      "Pricing",
+      "Location",
+      "Graduated",
+      "Portfolio",
+      "Industries",
+      "Technology",
+      "Focus Areas",
+      "Key Sectors",
+      "Recognition",
+      "Active Since",
+      "Equity Taken",
+      "Track Record",
+      "Unique Model",
+      "Funding Range",
+      "Our Offerings",
+      "Funding Amount",
+      "Target Audience",
+      "Notable Startups",
+      "Follow-on Funding",
+      "Corporate Partners",
+      "Graduates Acquired By",
+      "Supported Entrepreneurs"
+    ],
+    "total_entities": 50
+  },
+  "insights": {
+    "summary": "",
+    "items": [],
+    "metadata": {}
+  },
+  "cost_summary": {
+    "by_node": {
+      "intent_parser": {
+        "calls": 1,
+        "input_tokens": 161,
+        "output_tokens": 611,
+        "cost_usd": 0.0017848999999999999,
+        "latency_s": 14.690126657485962
+      },
+      "url_verifier_relevance": {
+        "calls": 42,
+        "input_tokens": 29148,
+        "output_tokens": 3000,
+        "cost_usd": 0.027196200000000004,
+        "latency_s": 109.44148755073547
+      },
+      "preprocessor": {
+        "calls": 24,
+        "input_tokens": 30149,
+        "output_tokens": 6327,
+        "cost_usd": 0.0369961,
+        "latency_s": 170.22190928459167
+      }
+    },
+    "total_cost_usd": 0.065977,
+    "total_tokens": 69396,
+    "total_calls": 67
+  },
+  "error": null
+}

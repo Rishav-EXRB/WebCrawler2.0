@@ -6,11 +6,11 @@ Architecture:
   ├── ValidatorAgent     — checks ChromaDB for required metric coverage
   ├── StructuringAgent   — reads ChromaDB → builds clean StructuredTable (LLM)
   ├── RankingAgent       — scores StructuredTable → RankedTable (LLM, ChromaDB path)
-  └── RankingEngine      — scores Neo4j StructuredResults directly (primary path)
+  └── RankingEngine      — scores StructuredResults directly (primary path)
 
 Two pipeline modes:
   1. rank()    — primary path used by api.py
-                 LangGraph → Neo4j StructuredResults → RankingEngine → RankingResult
+                 LangGraph → in-code StructuredResults → RankingEngine → RankingResult
                  Fast, no extra LLM structuring call needed.
 
   2. a2a_run() — agent-to-agent validation path used by POST /crawl/a2a
@@ -95,7 +95,6 @@ class CrawlerAgent:
         base_query: str,
         missing_metrics: list[str] | None = None,
         session_id: str | None = None,
-        max_retries: int = 0,
         min_credibility: float = 0.65,
     ) -> dict[str, Any]:
         """
@@ -118,7 +117,6 @@ class CrawlerAgent:
             payload,
             config={
                 "configurable": {
-                    "max_retries":             max_retries,
                     "min_credibility":         min_credibility,
                     "enable_chroma_sink":      True,
                     "chroma_persist_dir":      self.chroma_persist_dir,
@@ -220,7 +218,7 @@ class StructuringAgent_:
     def __init__(self, *, chroma_persist_dir: str = "./chroma_db",
                  chroma_entity_collection: str = "crawler_entities",
                  chroma_embedding_dim: int = 384,
-                 model: str = "meta-llama/llama-3-70b-instruct") -> None:
+                 model: str = "meta/meta-llama-3-70b-instruct") -> None:
         from crawler.agents.structuring_agent import StructuringAgent as _SA
         self._agent = _SA(
             chroma_persist_dir=chroma_persist_dir,
@@ -239,7 +237,7 @@ class StructuringAgent_:
 class RankingAgent_:
     """Scores a StructuredTable → RankedTable via LLM (ChromaDB path)."""
 
-    def __init__(self, *, model: str = "meta-llama/llama-3-70b-instruct") -> None:
+    def __init__(self, *, model: str = "meta/meta-llama-3-70b-instruct") -> None:
         from crawler.agents.ranking_agent import RankingAgent as _RA
         self._agent = _RA(model=model)
 
@@ -263,7 +261,7 @@ class Orchestrator:
     def __init__(
         self,
         *,
-        model: str = "meta-llama/llama-3-70b-instruct",
+        model: str = "meta/meta-llama-3-70b-instruct",
         chroma_persist_dir: str = "./chroma_db",
         chroma_raw_collection: str = "crawler_raw_sources",
         chroma_entity_collection: str = "crawler_entities",
@@ -304,9 +302,8 @@ class Orchestrator:
         structured_results: list[StructuredResult],
     ) -> RankingResult:
         """
-        Score and rank Neo4j StructuredResults.
+        Score and rank StructuredResults produced by the pipeline.
         Called directly from api.py after LangGraph pipeline completes.
-        No extra LLM structuring call — Neo4j data is already clean.
         """
         return self.engine.rank(
             user_query=user_query,

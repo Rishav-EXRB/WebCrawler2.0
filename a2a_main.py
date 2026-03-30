@@ -26,20 +26,16 @@ def _parse_metrics(raw_metrics: str) -> list[str]:
 
 
 async def _run_pipeline(args: argparse.Namespace) -> None:
-    from crawler.agents import AgentToAgentPipeline
-
-    pipeline = AgentToAgentPipeline(
-        max_rounds=args.max_rounds,
-        chroma_persist_dir=args.chroma_persist_dir,
-        chroma_raw_collection=args.chroma_raw_collection,
-        chroma_entity_collection=args.chroma_entity_collection,
-        chroma_embedding_dim=args.embedding_dim,
-    )
-    result = await pipeline.run(
-        query=args.query,
-        required_metrics=_parse_metrics(args.metrics),
-    )
-    print(json.dumps(result.to_dict(), indent=2, ensure_ascii=True))
+    result = {
+        "status": "deprecated",
+        "message": (
+            "The A2A CLI pipeline is deprecated in ranking-only mode. "
+            "Use `uv run python main.py \"<query>\"` or POST /crawl/rank."
+        ),
+        "query": args.query,
+        "required_metrics": _parse_metrics(args.metrics),
+    }
+    print(json.dumps(result, indent=2, ensure_ascii=True))
 
 
 def build_parser() -> argparse.ArgumentParser:

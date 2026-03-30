@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 from contextlib import asynccontextmanager
+from html import unescape
 from urllib.parse import urlparse
 from typing import Any, Optional
 import re
@@ -30,6 +31,59 @@ _ANTI_BOT_PATTERNS = (
     re.compile(r"\bblocked\b", re.IGNORECASE),
     re.compile(r"\bverify you are human\b", re.IGNORECASE),
 )
+
+
+def _normalize_space(text: str) -> str:
+    return re.sub(r"\s+", " ", text or "").strip()
+
+
+def _html_to_text(html: str) -> str:
+    content = html or ""
+    if not content:
+        return ""
+    content = re.sub(r"<script\b[^>]*>.*?</script>", " ", content, flags=re.IGNORECASE | re.DOTALL)
+    content = re.sub(r"<style\b[^>]*>.*?</style>", " ", content, flags=re.IGNORECASE | re.DOTALL)
+    content = re.sub(r"<noscript\b[^>]*>.*?</noscript>", " ", content, flags=re.IGNORECASE | re.DOTALL)
+    content = re.sub(r"<[^>]+>", " ", content)
+    return _normalize_space(unescape(content))
+
+
+def _looks_like_html(text: str) -> bool:
+    sample = (text or "")[:1200].lower()
+    return "<html" in sample or "<body" in sample or "<div" in sample or "<p" in sample
+
+
+def _extract_crawl4ai_text(result: Any) -> str:
+    candidates: list[str] = []
+
+    def _add(value: Any) -> None:
+        if not isinstance(value, str):
+            return
+        v = value.strip()
+        if not v:
+            return
+        if _looks_like_html(v):
+            text = _html_to_text(v)
+            if text:
+                candidates.append(text)
+        else:
+            candidates.append(_normalize_space(v))
+
+    # Common crawl4ai payload fields.
+    for attr in ("markdown", "extracted_content", "fit_markdown", "cleaned_html", "html", "raw_html"):
+        _add(getattr(result, attr, ""))
+
+    # Dict-like fallback.
+    if isinstance(result, dict):
+        for key in ("markdown", "extracted_content", "fit_markdown", "cleaned_html", "html", "raw_html"):
+            _add(result.get(key, ""))
+
+    if not candidates:
+        return ""
+
+    # Keep the richest candidate by word count.
+    best = max(candidates, key=lambda txt: len(txt.split()))
+    return best
 
 
 def _looks_js_heavy(text: str) -> bool:
@@ -205,29 +259,46 @@ async def _crawl_single(
     configuration: Configuration,
     mcp_pool: _PlaywrightMCPPool,
 ) -> CrawledDoc | None:
-    """Try crawl4ai, then Playwright MCP, then httpx, then ScraperAPI for anti-bot pages."""
+    """Try crawl4ai, then Playwright MCP, then httpx, then ScraperAPI for anti-bot pages.
+
+    Returns the best document found, even if it is below the min-word threshold.
+    The downstream URL verifier applies the final quality gate with metadata-aware rules.
+    """
     min_words = configuration.min_word_count
     anti_bot_suspected = False
     js_heavy_suspected = False
+    best_doc: CrawledDoc | None = None
+
+    def _remember_candidate(text: str, method: str) -> CrawledDoc | None:
+        nonlocal best_doc
+        content = text or ""
+        word_count = len(content.split())
+        if word_count <= 0:
+            return None
+
+        candidate = CrawledDoc(
+            url=url,
+            content=content,
+            word_count=word_count,
+            crawl_method=method,
+        )
+        if best_doc is None or candidate.word_count > best_doc.word_count:
+            best_doc = candidate
+        return candidate
 
     # ── Attempt 1: crawl4ai (primary) ───────────────────────
     try:
         async with AsyncWebCrawler() as crawler:
             result = await crawler.arun(url=url)
-            text = result.markdown or result.extracted_content or ""
+            text = _extract_crawl4ai_text(result)
             js_heavy_suspected = _looks_js_heavy(text)
             anti_bot_suspected = anti_bot_suspected or _looks_antibot_text(text)
-            word_count = len(text.split())
-            if word_count >= min_words:
-                return CrawledDoc(
-                    url=url,
-                    content=text,
-                    word_count=word_count,
-                    crawl_method="crawl4ai",
-                )
+            candidate = _remember_candidate(text, "crawl4ai")
+            if candidate and candidate.word_count >= min_words:
+                return candidate
             print(
                 f"[Web Crawler] crawl4ai thin content for {url} "
-                f"(words={word_count} < min_words={min_words})"
+                f"(words={candidate.word_count if candidate else 0} < min_words={min_words})"
             )
     except Exception as exc:
         safe_exc = str(exc).encode("ascii", errors="replace").decode("ascii")
@@ -243,19 +314,14 @@ async def _crawl_single(
     if should_try_playwright:
         try:
             text = await mcp_pool.navigate_and_snapshot(url)
-            word_count = len(text.split())
             anti_bot_suspected = anti_bot_suspected or _looks_antibot_text(text)
-            if word_count >= min_words:
-                return CrawledDoc(
-                    url=url,
-                    content=text,
-                    word_count=word_count,
-                    crawl_method="playwright_mcp",
-                )
-            if js_heavy_suspected or word_count > 0:
+            candidate = _remember_candidate(text, "playwright_mcp")
+            if candidate and candidate.word_count >= min_words:
+                return candidate
+            if js_heavy_suspected or (candidate and candidate.word_count > 0):
                 print(
                     f"[Web Crawler] Playwright returned thin content for {url} "
-                    f"(words={word_count} < min_words={min_words})"
+                    f"(words={candidate.word_count if candidate else 0} < min_words={min_words})"
                 )
         except Exception as exc:
             safe_exc = str(exc).encode("ascii", errors="replace").decode("ascii")
@@ -271,19 +337,14 @@ async def _crawl_single(
             if resp.status_code in (403, 429):
                 anti_bot_suspected = True
             resp.raise_for_status()
-            text = resp.text
+            text = _html_to_text(resp.text) if _looks_like_html(resp.text) else resp.text
             anti_bot_suspected = anti_bot_suspected or _looks_antibot_text(text)
-            word_count = len(text.split())
-            if word_count >= min_words:
-                return CrawledDoc(
-                    url=url,
-                    content=text,
-                    word_count=word_count,
-                    crawl_method="httpx",
-                )
+            candidate = _remember_candidate(text, "httpx")
+            if candidate and candidate.word_count >= min_words:
+                return candidate
             print(
                 f"[Web Crawler] httpx thin content for {url} "
-                f"(words={word_count} < min_words={min_words})"
+                f"(words={candidate.word_count if candidate else 0} < min_words={min_words})"
             )
     except Exception as exc:
         safe_exc = str(exc).encode("ascii", errors="replace").decode("ascii")
@@ -308,18 +369,13 @@ async def _crawl_single(
                     raw_html = resp.text
                 async with AsyncWebCrawler() as crawler:
                     result = await crawler.arun(url=url, html=raw_html)
-                    text = result.markdown or result.extracted_content or ""
-                    word_count = len(text.split())
-                    if word_count >= min_words:
-                        return CrawledDoc(
-                            url=url,
-                            content=text,
-                            word_count=word_count,
-                            crawl_method="scraperapi",
-                        )
+                    text = _extract_crawl4ai_text(result)
+                    candidate = _remember_candidate(text, "scraperapi")
+                    if candidate and candidate.word_count >= min_words:
+                        return candidate
                     print(
                         f"[Web Crawler] ScraperAPI thin content for {url} "
-                        f"(words={word_count} < min_words={min_words})"
+                        f"(words={candidate.word_count if candidate else 0} < min_words={min_words})"
                     )
             else:
                 print("[Web Crawler] ScraperAPI enabled but SCRAPERAPI_KEY is missing.")
@@ -327,7 +383,12 @@ async def _crawl_single(
             safe_exc = str(exc).encode("ascii", errors="replace").decode("ascii")
             print(f"[Web Crawler] ScraperAPI failed for {url}: {safe_exc}")
 
-    return None
+    if best_doc is not None:
+        print(
+            f"[Web Crawler] Returning best available content for {url} "
+            f"(method={best_doc.crawl_method}, words={best_doc.word_count})"
+        )
+    return best_doc
 
 
 async def crawl_pages(

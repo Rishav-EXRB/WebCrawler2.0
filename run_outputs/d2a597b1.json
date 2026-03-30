@@ -1,0 +1,480 @@
+{
+  "job_id": "d2a597b1",
+  "status": "completed",
+  "query": "Top Incubators in Bangalore",
+  "started_at": "2026-03-30T06:59:22.650930+00:00",
+  "completed_at": "2026-03-30T07:09:58.720610+00:00",
+  "session_id": "69ca2104b70c6a701648c022",
+  "ranking_result": {
+    "user_query": "Top Incubators in Bangalore",
+    "session_id": "69ca2104b70c6a701648c022",
+    "ranking_rationale": "Ranking top incubators in Bangalore based on their impact, recognition, and resources.",
+    "algorithm": "topsis+borda+completeness_ensemble",
+    "criteria": [
+      {
+        "column": "Number of Ventures Incubated",
+        "weight": 0.3529,
+        "higher_is_better": true,
+        "rationale": "Measures the incubator's capacity and experience in supporting startups."
+      },
+      {
+        "column": "Jobs Created",
+        "weight": 0.2941,
+        "higher_is_better": true,
+        "rationale": "Indicates the incubator's impact on the local economy and job market."
+      },
+      {
+        "column": "Recognition",
+        "weight": 0.2353,
+        "higher_is_better": true,
+        "rationale": "Reflects the incubator's reputation and credibility in the industry."
+      },
+      {
+        "column": "Funding Range",
+        "weight": 0.1176,
+        "higher_is_better": true,
+        "rationale": "Indicates the incubator's ability to provide financial support to startups."
+      }
+    ],
+    "entities": [
+      {
+        "rank": 1,
+        "name": "NSRCEL",
+        "entity_type": "Entity",
+        "description": "Startup incubator of IIM Bangalore, supporting entrepreneurs with profit ventures and social ventures, student and women entrepreneurs.",
+        "composite_score": 0.6467,
+        "algorithm_scores": {
+          "topsis": 0.5,
+          "borda": 1.0,
+          "completeness": 0.2174
+        },
+        "criterion_scores": {
+          "Number of Ventures Incubated": 1.0,
+          "Jobs Created": 1.0,
+          "Recognition": 1.0,
+          "Funding Range": 0.0
+        },
+        "properties": {
+          "Location": "IIM Bangalore, Bannerghatta Road, Bengaluru 560076 | Bangalore, Karnataka",
+          "Funding Range": "$0 - $500K",
+          "Track Record": "585+ incubated ventures, 1,300+ launchpad companies, 6,900+ jobs created",
+          "Recognition": "NITI Aayog/AIM ranked among 12 'top performers' from 67 incubators nationally",
+          "Graduates Acquired By": "Qualcomm, Pegasystems, Brillio, Freshworks",
+          "Corporate Partners": "Goldman Sachs, ICICI Securities, Maruti Suzuki, Capgemini",
+          "Number of Ventures Incubated": "2813+",
+          "Number of Ventures Impacted": "5370+",
+          "Jobs Created": "35,792+",
+          "Partners": "Goldman Sachs, ICICI Securities, Maruti Suzuki, Capgemini"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://naraway.com/Blogs/bangalore-incubator-landscape-stage-funding-2026.html",
+          "https://in.linkedin.com/company/nsrceliimb"
+        ],
+        "missing_criteria": []
+      },
+      {
+        "rank": 2,
+        "name": "NSRCEL Launchpad 30",
+        "entity_type": "Entity",
+        "description": "A 5-month sector-agnostic pre-incubation program run by NSRCEL at IIM Bangalore, providing structured mentorship to founders at the idea, prototype, or MVP stage.",
+        "composite_score": 0.6273,
+        "algorithm_scores": {
+          "topsis": 0.5,
+          "borda": 0.9756,
+          "completeness": 0.1087
+        },
+        "criterion_scores": {
+          "Number of Ventures Incubated": 0.0,
+          "Jobs Created": 0.0,
+          "Recognition": 0.0,
+          "Funding Range": 0.0
+        },
+        "properties": {
+          "Location": "IIM Bangalore",
+          "Funding Amount": "\u20b95 Lakhs",
+          "Stage": "Idea, Prototype, MVP",
+          "Industries": "Technology, Healthcare, Education, Social Impact, Consumer Products",
+          "Notable Partners": "AWS, RazorpayX, Stripe, Zoho"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://www.startupgrantsindia.com/nsrcel-launchpad-30-at-iim-bangalore"
+        ],
+        "missing_criteria": [
+          "Number of Ventures Incubated",
+          "Jobs Created",
+          "Recognition",
+          "Funding Range"
+        ]
+      },
+      {
+        "rank": 3,
+        "name": "Growth List",
+        "entity_type": "Entity",
+        "description": "A startup database providing verified companies with decision-maker contacts and funding details updated weekly.",
+        "composite_score": 0.6273,
+        "algorithm_scores": {
+          "topsis": 0.5,
+          "borda": 0.9756,
+          "completeness": 0.1087
+        },
+        "criterion_scores": {
+          "Number of Ventures Incubated": 0.0,
+          "Jobs Created": 0.0,
+          "Recognition": 0.0,
+          "Funding Range": 0.0
+        },
+        "properties": {
+          "Location": "Bangalore",
+          "Total Funding 2025": "$562.7M",
+          "Number of Startups Tracked": "505 companies",
+          "Global Ranking": "#14 in Global Startup Ecosystem Report 2025",
+          "Top Sectors": "FinTech (35%), AI/DeepTech (22%), HealthTech (18%)"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://growthlist.co/bangalore-startups/"
+        ],
+        "missing_criteria": [
+          "Number of Ventures Incubated",
+          "Jobs Created",
+          "Recognition",
+          "Funding Range"
+        ]
+      },
+      {
+        "rank": 4,
+        "name": "IIITB Innovation Centre",
+        "entity_type": "Entity",
+        "description": "A dynamic platform for the convergence of digital technologies across diverse industry verticals, catalyzing deeptech solutions to emerge.",
+        "composite_score": 0.6252,
+        "algorithm_scores": {
+          "topsis": 0.5,
+          "borda": 0.9756,
+          "completeness": 0.087
+        },
+        "criterion_scores": {
+          "Number of Ventures Incubated": 0.0,
+          "Jobs Created": 0.0,
+          "Recognition": 0.0,
+          "Funding Range": 0.0
+        },
+        "properties": {
+          "Location": "Bangalore",
+          "Focus Areas": "Health, Agritech, Social Impact, Sustainability, Defense",
+          "Technology": "AI-ML, Blockchain, IoT, Quantum Computing, Data analytics",
+          "Our Offerings": "Access to faculty and industry mentors, Access to IIITB students, and researchers, A well-connected community of early adopters, Co-Creation Opportunities, Access to grants and private investments, Structured incubation process, Plug-and-play office and virtual incubation"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://ic.iiitb.ac.in/"
+        ],
+        "missing_criteria": [
+          "Number of Ventures Incubated",
+          "Jobs Created",
+          "Recognition",
+          "Funding Range"
+        ]
+      },
+      {
+        "rank": 5,
+        "name": "Startup Oasis",
+        "entity_type": "Entity",
+        "description": "Startup Oasis is a startup incubator and accelerator program that provides funding, mentorship, and networking opportunities to early-stage startups in India, with a focus on technology and innovation.",
+        "composite_score": 0.6252,
+        "algorithm_scores": {
+          "topsis": 0.5,
+          "borda": 0.9756,
+          "completeness": 0.087
+        },
+        "criterion_scores": {
+          "Number of Ventures Incubated": 0.0,
+          "Jobs Created": 0.0,
+          "Recognition": 0.0,
+          "Funding Range": 0.0
+        },
+        "properties": {
+          "Location": "Bangalore",
+          "Funding Amount": "Up to \u20b95 Lakhs | Up to \u20b950 lakhs",
+          "Equity Taken": "Up to 0.5% | Up to 5%",
+          "Industries": "Technology, E-commerce, Fintech | Artificial Intelligence, Blockchain, Cybersecurity"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://zeroado.com/blog/startup-incubators-and-accelerators-in-bangalore",
+          "https://www.basetemplates.com/investors/top-5-incubators-in-banglore"
+        ],
+        "missing_criteria": [
+          "Number of Ventures Incubated",
+          "Jobs Created",
+          "Recognition",
+          "Funding Range"
+        ]
+      },
+      {
+        "rank": 6,
+        "name": "Startup Grind Bangalore",
+        "entity_type": "Entity",
+        "description": "Startup Grind Bangalore is a community that can help you along your entrepreneurial journey.",
+        "composite_score": 0.6252,
+        "algorithm_scores": {
+          "topsis": 0.5,
+          "borda": 0.9756,
+          "completeness": 0.087
+        },
+        "criterion_scores": {
+          "Number of Ventures Incubated": 0.0,
+          "Jobs Created": 0.0,
+          "Recognition": 0.0,
+          "Funding Range": 0.0
+        },
+        "properties": {
+          "Location": "Bangalore",
+          "Members": "1850",
+          "Followers": "450 | 158",
+          "Following": "0"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://www.startupgrind.com/forum/bangalore-2615/",
+          "https://www.instagram.com/startup_grind_bangalore/",
+          "https://www.facebook.com/startupgrindblr/"
+        ],
+        "missing_criteria": [
+          "Number of Ventures Incubated",
+          "Jobs Created",
+          "Recognition",
+          "Funding Range"
+        ]
+      },
+      {
+        "rank": 7,
+        "name": "NASSCOM 10,000 Startups",
+        "entity_type": "Entity",
+        "description": "NASSCOM 10,000 Startups is a startup incubator and accelerator program that provides funding, mentorship, and networking opportunities to early-stage startups in India.",
+        "composite_score": 0.6252,
+        "algorithm_scores": {
+          "topsis": 0.5,
+          "borda": 0.9756,
+          "completeness": 0.087
+        },
+        "criterion_scores": {
+          "Number of Ventures Incubated": 0.0,
+          "Jobs Created": 0.0,
+          "Recognition": 0.0,
+          "Funding Range": 0.0
+        },
+        "properties": {
+          "Location": "Bangalore | Bangalore, India",
+          "Funding Amount": "Undisclosed | Up to \u20b925 Lakhs | Up to \u20b925 lakhs",
+          "Industries": "Technology | Technology, Software | Technology, Healthcare, Education | Product/Startups | Technology, Healthcare, Fintech | Multiple | Technology, IT",
+          "Equity Taken": "Up to 2%"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://yourstory.com/2018/02/incubators-for-indian-startups",
+          "https://www.quora.com/Are-there-any-hardware-startup-accelerators-in-Bangalore-India",
+          "https://zeroado.com/blog/startup-incubators-and-accelerators-in-bangalore",
+          "https://community.nasscom.in/communities/product-startups/start-up-catalysts-incubators-accelerators.html",
+          "https://www.basetemplates.com/investors/top-5-incubators-in-banglore",
+          "https://inc42.com/resources/top-20-startup-incubators-india/",
+          "https://www.timesnownews.com/business-economy/industry/nsrcel-iim-bangalore-a-catalyst-for-startup-success-in-india-article-111639504",
+          "https://www.devx.work/blog/top-startup-accelerators-incubators-in-bangalore"
+        ],
+        "missing_criteria": [
+          "Number of Ventures Incubated",
+          "Jobs Created",
+          "Recognition",
+          "Funding Range"
+        ]
+      },
+      {
+        "rank": 8,
+        "name": "iCreate",
+        "entity_type": "Entity",
+        "description": "Incubation center in India focused on nurturing technology-driven startups to tackle major challenges.",
+        "composite_score": 0.6252,
+        "algorithm_scores": {
+          "topsis": 0.5,
+          "borda": 0.9756,
+          "completeness": 0.087
+        },
+        "criterion_scores": {
+          "Number of Ventures Incubated": 0.0,
+          "Jobs Created": 0.0,
+          "Recognition": 0.0,
+          "Funding Range": 0.0
+        },
+        "properties": {
+          "Location": "Bangalore, India",
+          "Target Audience": "Early to growth-stage startups with a team",
+          "Niche": "Technology and social impact",
+          "Key Sectors": "Electric vehicles, healthcare, and renewable energy"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://www.acceleratorapp.co/en/blogs/category/all/blog/top-startup-accelerators-incubators-bangalore-india/"
+        ],
+        "missing_criteria": [
+          "Number of Ventures Incubated",
+          "Jobs Created",
+          "Recognition",
+          "Funding Range"
+        ]
+      },
+      {
+        "rank": 9,
+        "name": "GoK NASSCOM 10000 Startups Warehouse",
+        "entity_type": "Entity",
+        "description": "A startup warehouse with a subsidized co-working space of 30,000 sqft facility to support early stage companies",
+        "composite_score": 0.6252,
+        "algorithm_scores": {
+          "topsis": 0.5,
+          "borda": 0.9756,
+          "completeness": 0.087
+        },
+        "criterion_scores": {
+          "Number of Ventures Incubated": 0.0,
+          "Jobs Created": 0.0,
+          "Recognition": 0.0,
+          "Funding Range": 0.0
+        },
+        "properties": {
+          "Location": "Bengaluru",
+          "Seat Rentals": "INR 3500 per month",
+          "Number of Startups": "60",
+          "Number of Seats Occupied": "216"
+        },
+        "relationships": [],
+        "source_urls": [
+          "http://registration.k-tech.org/incubators/"
+        ],
+        "missing_criteria": [
+          "Number of Ventures Incubated",
+          "Jobs Created",
+          "Recognition",
+          "Funding Range"
+        ]
+      },
+      {
+        "rank": 10,
+        "name": "Startup Karnataka",
+        "entity_type": "Entity",
+        "description": "Startup Karnataka is a startup incubator that provides funding, mentorship, and networking opportunities to early-stage startups.",
+        "composite_score": 0.6252,
+        "algorithm_scores": {
+          "topsis": 0.5,
+          "borda": 0.9756,
+          "completeness": 0.087
+        },
+        "criterion_scores": {
+          "Number of Ventures Incubated": 0.0,
+          "Jobs Created": 0.0,
+          "Recognition": 0.0,
+          "Funding Range": 0.0
+        },
+        "properties": {
+          "Location": "Bangalore, India",
+          "Funding Amount": "INR 10 Crore | Up to \u20b910 lakhs",
+          "Industries": "Technology, IT, Biotech | Technology, Healthcare, Education",
+          "Equity Taken": "Up to 1%"
+        },
+        "relationships": [],
+        "source_urls": [
+          "https://www.timesnownews.com/business-economy/industry/nsrcel-iim-bangalore-a-catalyst-for-startup-success-in-india-article-111639504",
+          "https://www.devx.work/blog/top-startup-accelerators-incubators-in-bangalore"
+        ],
+        "missing_criteria": [
+          "Number of Ventures Incubated",
+          "Jobs Created",
+          "Recognition",
+          "Funding Range"
+        ]
+      }
+    ],
+    "all_columns": [
+      "Niche",
+      "Stage",
+      "Sector",
+      "Founded",
+      "Members",
+      "Industry",
+      "Location",
+      "Partners",
+      "Followers",
+      "Following",
+      "Portfolio",
+      "Seat Cost",
+      "Industries",
+      "Technology",
+      "Focus Areas",
+      "Key Sectors",
+      "Recognition",
+      "Top Sectors",
+      "Total Seats",
+      "Equity Taken",
+      "Jobs Created",
+      "Seat Rentals",
+      "Studio Model",
+      "Track Record",
+      "Unique Model",
+      "Funding Range",
+      "Our Offerings",
+      "Funding Amount",
+      "Global Ranking",
+      "Target Audience",
+      "Membership Types",
+      "Notable Partners",
+      "Notable Startups",
+      "Corporate Partners",
+      "Number of Startups",
+      "Portfolio By Stage",
+      "Total Funding 2025",
+      "Portfolio Companies",
+      "Graduates Acquired By",
+      "Supported Entrepreneurs",
+      "Number of Seats Occupied",
+      "Number of Startups Funded",
+      "Number of Companies Backed",
+      "Number of Startups Tracked",
+      "Number of Ventures Impacted",
+      "Number of Ventures Incubated"
+    ],
+    "total_entities": 10
+  },
+  "insights": {
+    "summary": "",
+    "items": [],
+    "metadata": {}
+  },
+  "cost_summary": {
+    "by_node": {
+      "intent_parser": {
+        "calls": 1,
+        "input_tokens": 161,
+        "output_tokens": 632,
+        "cost_usd": 0.00184265,
+        "latency_s": 11.922965049743652
+      },
+      "url_verifier_relevance": {
+        "calls": 72,
+        "input_tokens": 50066,
+        "output_tokens": 5113,
+        "cost_usd": 0.04660364999999999,
+        "latency_s": 200.37399458885193
+      },
+      "preprocessor": {
+        "calls": 34,
+        "input_tokens": 41631,
+        "output_tokens": 7091,
+        "cost_usd": 0.04656040000000001,
+        "latency_s": 187.0229525566101
+      }
+    },
+    "total_cost_usd": 0.095007,
+    "total_tokens": 104694,
+    "total_calls": 107
+  },
+  "error": null
+}

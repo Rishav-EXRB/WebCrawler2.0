@@ -65,6 +65,20 @@ class Configuration:
         },
     )
 
+    min_verifier_relevance_score: float = field(
+        default=0.7,
+        metadata={
+            "description": "Minimum LLM relevance score (0-1) required by the URL verifier."
+        },
+    )
+
+    verifier_user_region: str = field(
+        default_factory=lambda: os.getenv("VERIFIER_USER_REGION", "").strip(),
+        metadata={
+            "description": "Optional region hint used by URL verifier relevance gating."
+        },
+    )
+
     crawler_concurrency: int = field(
         default=5,
         metadata={"description": "Maximum number of concurrent crawl workers."},
@@ -112,27 +126,6 @@ class Configuration:
         default=0.3,
         metadata={
             "description": "Minimum relevance score (0-1) to keep a source. Filters off-topic pages."
-        },
-    )
-
-    max_retries: int = field(
-        default=3,
-        metadata={
-            "description": "How many times the pipeline may loop back to Intent Parser."
-        },
-    )
-
-    enable_react_investigator: bool = field(
-        default=True,
-        metadata={
-            "description": "Enable ReAct agent for targeted gap filling without full pipeline re-crawls."
-        },
-    )
-
-    react_investigator_model: str = field(
-        default="meta/meta-llama-3-70b-instruct",
-        metadata={
-            "description": "Model to use for the ReAct gap-filling agent. Should be strong at tool calling."
         },
     )
 
@@ -185,11 +178,6 @@ class Configuration:
     chroma_embedding_dim: int = field(
         default=384,
         metadata={"description": "Embedding dimension for local Chroma vectors."},
-    )
-
-    neo4j_database: str = field(
-        default="neo4j",
-        metadata={"description": "Neo4j database name (default or Aura DB name)."},
     )
 
     enable_insights_node: bool = field(

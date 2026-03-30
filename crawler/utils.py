@@ -10,6 +10,9 @@ from typing import Any
 
 def clean_text(text: str) -> str:
     """Strip leftover HTML artifacts and normalise whitespace."""
+    text = re.sub(r"<script\b[^>]*>.*?</script>", " ", text, flags=re.IGNORECASE | re.DOTALL)
+    text = re.sub(r"<style\b[^>]*>.*?</style>", " ", text, flags=re.IGNORECASE | re.DOTALL)
+    text = re.sub(r"<noscript\b[^>]*>.*?</noscript>", " ", text, flags=re.IGNORECASE | re.DOTALL)
     text = re.sub(r"<[^>]+>", " ", text)   # strip HTML tags
     text = re.sub(r"&[a-zA-Z]+;", " ", text)  # HTML entities
     return re.sub(r"\s+", " ", text).strip()

@@ -12,7 +12,7 @@ from crawler.graph import graph
 st.set_page_config(page_title="WebCrawler Dashboard", layout="wide")
 
 st.title("🕷️ WebCrawler Data Collection Team")
-st.markdown("Enter a research query below to crawl, extract entities, patch missing metrics via the ReAct Investigator, and build a local dataset. **(Ranking is bypassed in this prototype)**.")
+st.markdown("Enter a research query below to crawl, verify URLs, extract entities, and build a local dataset for ranking.")
 
 query = st.text_input("Research Query", placeholder="e.g. top 10 competitive exams in India")
 
@@ -22,14 +22,10 @@ NODE_LABELS = {
     "url_discovery": "Discovering URLs (SearXNG)",
     "url_relevance_filter": "Filtering URL Relevance",
     "web_crawler": "Crawling Pages (httpx + ScraperAPI)",
-    "source_verifier": "Verifying Source Credibility",
+    "url_verifier": "URL Verifier (Metadata + Relevance + Dedupe)",
+    "source_passthrough": "Forwarding URL-Verified Sources",
     "mongo_logger": "Persisting Raw Docs",
-    "entity_extractor": "Extracting Graph Entities",
-    "neo4j_ingester": "Ingesting to Neo4j Graph DB",
-    "graph_structurer": "Querying Structured Results from Graph",
-    "insights_generator": "Generating Explainability Insights",
-    "metrics_evaluator": "Evaluating Entity Completeness",
-    "investigator": "ReAct Agent: Patching Missing Data via Web Search"
+    "incode_structurer": "Building Structured Results"
 }
 
 async def run_pipeline(user_query: str, status_container):
@@ -44,12 +40,12 @@ async def run_pipeline(user_query: str, status_container):
             label = NODE_LABELS.get(node_name, node_name)
             context = ""
             
-            if node_name == "metrics_evaluator" and state_update.get("missing_data_targets"):
-                gaps = len(state_update["missing_data_targets"])
-                context = f" — Found {gaps} missing metrics. Routing to Investigator."
-            elif node_name == "investigator" and state_update.get("investigator_findings"):
-                findings = len(state_update["investigator_findings"])
-                context = f" — Agent found {findings} answers."
+            if node_name == "url_verifier" and state_update.get("url_verifier_stats"):
+                stats = state_update["url_verifier_stats"]
+                context = (
+                    f" — Canonical pages: {stats.get('canonical_count', 0)}"
+                    f" (dupes: {stats.get('duplicate_count', 0)})"
+                )
                 
             status_container.write(f"✅ **{label}**{context}")
             

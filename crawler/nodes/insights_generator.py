@@ -1,6 +1,6 @@
 """Insights Generator node — builds explainability findings from pipeline outputs.
 
-Uses structured Neo4j results plus raw verified source metadata to generate:
+Uses structured results plus raw verified source metadata to generate:
 1. A user-facing summary string
 2. A list of citation-backed insight findings with confidence scores
 
@@ -415,4 +415,3 @@ async def generate_insights(
 		"insights_items": findings,
 		"insights_metadata": metadata,
 	}
-
